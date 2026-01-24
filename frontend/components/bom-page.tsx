@@ -17,31 +17,43 @@ interface WorkOrder {
 }
 
 const BoMPage = ({ role }: BoMPageProps) => {
-    const { data } = useAppData();
+    const { data, addBoM, updateBoM } = useAppData();
     const boms = data.boms;
+    const products = data.products;
 
     const [selectedBoM, setSelectedBoM] = useState<any | null>(null);
     const [searchTerm, setSearchTerm] = useState("");
     const [workOrderSearch, setWorkOrderSearch] = useState("");
     const [viewMode, setViewMode] = useState<"list" | "edit">("list");
 
-    // Editable components and work orders
     const [components, setComponents] = useState<string[]>([]);
     const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
     const [newComponent, setNewComponent] = useState("");
     const [newWorkOrder, setNewWorkOrder] = useState({ name: "", expectedDuration: "" });
 
+    /** Next unused reference in BOM-001, BOM-002, ... series */
+    const getNextReference = (): string => {
+        const refs = boms.map(b => b.reference || "").filter(Boolean);
+        const used = new Set(refs.map(r => {
+            const m = r.match(/^BOM-(\d+)$/i);
+            return m ? parseInt(m[1], 10) : 0;
+        }).filter(n => n > 0));
+        let n = 1;
+        while (used.has(n)) n++;
+        return `BOM-${String(n).padStart(3, "0")}`;
+    };
+
     const filteredBoMs = (role === "operations"
         ? boms.filter(b => b.status === "Active")
         : boms
-    ).filter(b => b.linkedProduct.toLowerCase().includes(searchTerm.toLowerCase()));
+    ).filter(b => (b.linkedProduct || "").toLowerCase().includes(searchTerm.toLowerCase()));
 
     const handleNewBoM = () => {
-        // Initialize a new BMO
         const newBoM = {
-            id: "", // Blank ID signifies new
-            linkedProduct: "", // To be filled by user
-            reference: "", // To be filled by user
+            id: "",
+            linkedProduct: "",
+            productId: "",
+            reference: getNextReference(),
             status: "Draft",
             quantity: 1,
             components: [],
@@ -67,7 +79,7 @@ const BoMPage = ({ role }: BoMPageProps) => {
 
     const handleAddComponent = () => {
         if (newComponent.trim()) {
-            setComponents([...components, newComponent]);
+            setComponents([...components, newComponent.trim()]);
             setNewComponent("");
         }
     };
@@ -87,26 +99,75 @@ const BoMPage = ({ role }: BoMPageProps) => {
         setWorkOrders(workOrders.filter((_, i) => i !== index));
     };
 
-    const handleSave = () => {
-        if (selectedBoM) {
-            // Update local fields
-            const updatedBoM = {
-                ...selectedBoM,
-                components,
-                workOrders
-            };
+    const handleSave = async () => {
+        if (!selectedBoM) return;
+        
+        if (!selectedBoM.productId && !selectedBoM.linkedProduct) {
+            alert("Please select a finished product!");
+            return;
+        }
 
-            // In a real app we'd call addBoM or updateBoM from context
-            // context.addBoM(updatedBoM) if !id
-            // context.updateBoM(updatedBoM) if id
+        try {
+            // Find product ID if only name is provided
+            let productId = selectedBoM.productId;
+            if (!productId && selectedBoM.linkedProduct) {
+                const product = products.find(p => p.name === selectedBoM.linkedProduct);
+                if (!product) {
+                    alert("Product not found! Please select a valid product.");
+                    return;
+                }
+                productId = product.id;
+            }
 
-            alert(`BoM saved!\nProduct: ${updatedBoM.linkedProduct}\nReference: ${updatedBoM.reference}`);
+            const operations = workOrders.map(wo => {
+                let timeMinutes = 0;
+                const duration = (wo.expectedDuration || "").toLowerCase();
+                const hoursMatch = duration.match(/(\d+)\s*h/);
+                const minutesMatch = duration.match(/(\d+)\s*min/);
+                if (hoursMatch) timeMinutes += parseInt(hoursMatch[1], 10) * 60;
+                if (minutesMatch) timeMinutes += parseInt(minutesMatch[1], 10);
+                if (timeMinutes === 0) timeMinutes = 30;
+                return { operationName: wo.name, timeMinutes };
+            });
+
+            const reference = (selectedBoM.reference || "").trim();
+            if (!reference) {
+                alert("Reference is required (e.g. BOM-001).");
+                return;
+            }
+
+            if (selectedBoM.id) {
+                await updateBoM({
+                    id: selectedBoM.id,
+                    linkedProduct: selectedBoM.linkedProduct,
+                    reference,
+                    status: selectedBoM.status || "Active",
+                    quantity: selectedBoM.quantity || 1,
+                    components,
+                    workOrders
+                });
+                alert(`BOM updated successfully!`);
+            } else {
+                await addBoM({
+                    id: "",
+                    linkedProduct: selectedBoM.linkedProduct,
+                    reference,
+                    status: "Active",
+                    quantity: selectedBoM.quantity || 1,
+                    components,
+                    workOrders
+                }, productId, components, operations);
+                alert(`BOM created successfully!`);
+            }
+            
             setViewMode("list"); // Return to list after save
+        } catch (err) {
+            alert(`Failed to save BOM: ${err instanceof Error ? err.message : 'Unknown error'}`);
         }
     };
 
     const filteredWorkOrders = workOrders.filter(wo =>
-        wo.name.toLowerCase().includes(workOrderSearch.toLowerCase())
+        (wo.name || "").toLowerCase().includes(workOrderSearch.toLowerCase())
     );
 
     if (viewMode === "edit" && selectedBoM) {
@@ -158,19 +219,31 @@ const BoMPage = ({ role }: BoMPageProps) => {
                     {/* Finished Product Info */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b border-[#2D3561]">
                         <div>
-                            <label className="block text-gray-400 text-sm mb-2">Finished Product</label>
+                            <label className="block text-gray-400 text-sm mb-2">Finished Product *</label>
                             {selectedBoM.id ? (
                                 <div className="bg-[#232A4A] rounded-lg p-3 border border-[#2D3561]">
                                     <p className="text-white font-medium">{selectedBoM.linkedProduct}</p>
                                 </div>
                             ) : (
-                                <input
-                                    type="text"
-                                    value={selectedBoM.linkedProduct}
-                                    onChange={(e) => setSelectedBoM({ ...selectedBoM, linkedProduct: e.target.value })}
-                                    placeholder="Enter Product Name"
-                                    className="w-full bg-[#232A4A] rounded-lg p-3 border border-[#2D3561] text-white placeholder-gray-500 focus:border-purple-500 focus:outline-none"
-                                />
+                                <select
+                                    value={selectedBoM.productId || ""}
+                                    onChange={(e) => {
+                                        const product = products.find(p => p.id === e.target.value);
+                                        setSelectedBoM({ 
+                                            ...selectedBoM, 
+                                            productId: e.target.value,
+                                            linkedProduct: product?.name || ""
+                                        });
+                                    }}
+                                    className="w-full bg-[#232A4A] rounded-lg p-3 border border-[#2D3561] text-white focus:border-purple-500 focus:outline-none"
+                                >
+                                    <option value="">Select a product</option>
+                                    {products.map(p => (
+                                        <option key={p.id} value={p.id}>
+                                            {p.name} (v{p.version})
+                                        </option>
+                                    ))}
+                                </select>
                             )}
                         </div>
                         <div>
@@ -183,7 +256,7 @@ const BoMPage = ({ role }: BoMPageProps) => {
                             />
                         </div>
                         <div>
-                            <label className="block text-gray-400 text-sm mb-2">Reference</label>
+                            <label className="block text-gray-400 text-sm mb-2">Reference (auto-suggested, editable)</label>
                             <input
                                 type="text"
                                 value={selectedBoM.reference}
@@ -191,6 +264,7 @@ const BoMPage = ({ role }: BoMPageProps) => {
                                 placeholder="e.g. BOM-001"
                                 className="w-full bg-[#232A4A] rounded-lg p-3 border border-[#2D3561] text-white placeholder-gray-500 focus:border-purple-500 focus:outline-none"
                             />
+                            <p className="text-gray-500 text-xs mt-1">Use value at save. Next unused in BOM-001, BOM-002…</p>
                         </div>
                     </div>
 
@@ -215,7 +289,7 @@ const BoMPage = ({ role }: BoMPageProps) => {
                             ))}
                             {components.length === 0 && (
                                 <div className="bg-[#232A4A] rounded-lg p-4 text-center text-gray-500 text-sm">
-                                    No components defined. Add a component below.
+                                    No components defined. Type and add below.
                                 </div>
                             )}
                         </div>
@@ -225,8 +299,8 @@ const BoMPage = ({ role }: BoMPageProps) => {
                                 type="text"
                                 value={newComponent}
                                 onChange={(e) => setNewComponent(e.target.value)}
-                                onKeyPress={(e) => e.key === 'Enter' && handleAddComponent()}
-                                placeholder="Add a component..."
+                                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddComponent(); } }}
+                                placeholder="Type component description..."
                                 className="flex-1 bg-[#232A4A] rounded-lg p-3 border border-[#2D3561] text-white placeholder-gray-500 focus:border-purple-500 focus:outline-none"
                             />
                             <motion.button

@@ -16,9 +16,12 @@ import stageRoutes from "../routes/stage.routes.js";
 
 export const app = express();
 
+// origin "*" + credentials: true is invalid per CORS spec and can cause "Failed to fetch"
 app.use(
     cors({
-        origin: "*",
+        origin: process.env.NODE_ENV === "production"
+            ? (process.env.CORS_ORIGIN || "*")
+            : ["http://localhost:3000", "http://127.0.0.1:3000"],
         credentials: true,
     })
 );

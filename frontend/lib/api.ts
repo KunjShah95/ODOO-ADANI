@@ -26,18 +26,68 @@ export async function fetchAPI(endpoint: string, options: FetchOptions = {}) {
         ...rest,
     });
 
-    const data = await response.json();
+    // Try to parse JSON, but handle cases where response might not be JSON
+    let data: any;
+    const contentType = response.headers.get("content-type");
+    try {
+        if (contentType && contentType.includes("application/json")) {
+            data = await response.json();
+        } else {
+            const text = await response.text();
+            // Try to parse as JSON if it looks like JSON
+            try {
+                data = JSON.parse(text);
+            } catch {
+                // If not JSON, create error object from text
+                data = { message: text || response.statusText };
+            }
+        }
+    } catch (parseError) {
+        // If JSON parsing fails, create a basic error object
+        data = { message: `Failed to parse response: ${response.statusText}` };
+    }
 
     if (!response.ok) {
-        // Handle backend error format: { errors: [{ path, message }] } or { message: string }
-        let errorMessage = data.message;
-        if (!errorMessage && data.errors && Array.isArray(data.errors) && data.errors.length > 0) {
-            errorMessage = data.errors[0].message || data.errors.map((e: any) => e.message).join(", ");
+        // Handle backend error formats:
+        // 1. { errors: [{ path, message }] } - Validation errors
+        // 2. { message: string, code?: string } - AppError format
+        // 3. { message: string } - Generic error
+        
+        let errorMessage: string;
+        
+        // Check for validation errors array format
+        if (data.errors && Array.isArray(data.errors) && data.errors.length > 0) {
+            // Extract all error messages from the errors array
+            const messages = data.errors
+                .map((e: any) => {
+                    if (typeof e === "string") return e;
+                    if (e && typeof e.message === "string") return e.message;
+                    if (e && typeof e.path === "string" && typeof e.message === "string") {
+                        return `${e.path}: ${e.message}`;
+                    }
+                    return null;
+                })
+                .filter((msg: string | null) => msg !== null);
+            
+            errorMessage = messages.length > 0 
+                ? messages.join(", ") 
+                : "Validation error";
+        } 
+        // Check for message field (AppError or generic error)
+        else if (data.message && typeof data.message === "string") {
+            errorMessage = data.message;
         }
-        if (!errorMessage) {
+        // Fallback to status text
+        else {
             errorMessage = `API Error: ${response.statusText}`;
         }
-        throw new Error(errorMessage);
+
+        // Create error with additional context
+        const error = new Error(errorMessage);
+        (error as any).status = response.status;
+        (error as any).code = data.code;
+        (error as any).errors = data.errors;
+        throw error;
     }
 
     return data;

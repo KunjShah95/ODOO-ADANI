@@ -132,15 +132,17 @@ model ProductVersion {
 // BOMs (Bills of Materials)
 
 model BOM {
-  id          String    @id @default(cuid())
-  productId   String
-  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
-  bomVersion  Int       @default(1)
-  status      BOMStatus @default(ACTIVE)
-  createdBy   String
-  user        User      @relation("createdBy", fields: [createdBy], references: [id])
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  reference     String    @unique // e.g. BOM-001, BOM-002; editable, auto-suggested as next unused
+  productId     String
+  product       Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  bomVersion    Int       @default(1)
+  status        BOMStatus @default(ACTIVE)
+  rawComponents Json?     // Typed component descriptions (string[]); not linked to products
+  createdBy     String
+  user          User      @relation("createdBy", fields: [createdBy], references: [id])
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   // Relations
   components  BOMComponent[]
@@ -149,6 +151,7 @@ model BOM {
 
   @@unique([productId, bomVersion])
   @@index([productId, status])
+  @@index([reference])
   @@map("boms")
 }
 

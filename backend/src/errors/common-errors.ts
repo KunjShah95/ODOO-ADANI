@@ -60,6 +60,7 @@ export const Errors = {
 
   // Conflict errors
   ProductExists: new ConflictError("Product with this name already exists"),
+  BOMReferenceExists: new ConflictError("A BOM with this reference already exists"),
   StageNameExists: new ConflictError("Stage with this name already exists"),
   SequenceInUse: (sequence: number) => new ConflictError(`Sequence ${sequence} already in use`),
   CannotDeleteStageWithActiveECOs: new ConflictError("Cannot delete stage with active ECOs"),

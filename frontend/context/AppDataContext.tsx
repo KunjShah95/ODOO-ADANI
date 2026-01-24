@@ -50,7 +50,7 @@ interface AppContextType {
     refreshData: () => Promise<void>;
     addProduct: (product: Product) => Promise<void>;
     updateProduct: (product: Product) => void;
-    addBoM: (bom: BoM) => void;
+    addBoM: (bom: BoM, productId?: string, rawComponents?: string[], operations?: Array<{ operationName: string; timeMinutes: number }>) => Promise<void>;
     updateBoM: (bom: BoM) => void;
     addECO: (eco: ECO) => Promise<void>;
     updateECO: (eco: ECO) => Promise<void>;
@@ -98,8 +98,52 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
                         attachments: []
                     };
                 }),
-                boms: boms.map((b: any) => ({ ...b, id: b.id.toString() })),
-                ecos: ecos.map((e: any) => ({ ...e, id: e.id.toString() })),
+                boms: boms.map((b: any) => {
+                    // Map backend BOM structure to frontend format
+                    const raw = (b.rawComponents || []) as string[];
+                    return {
+                        ...b,
+                        id: b.id.toString(),
+                        linkedProduct: b.product?.name || b.productId || "",
+                        reference: b.reference || `BOM-${String(b.bomVersion || 1).padStart(3, "0")}`,
+                        status: b.status === "ACTIVE" ? "Active" : (b.status === "ARCHIVED" ? "Archived" : b.status),
+                        quantity: 1,
+                        components: raw.length > 0 ? raw : (b.components || []).map((c: any) => c.componentProduct?.name || c.componentProductId || ""),
+                        workOrders: (b.operations || []).map((op: any) => ({
+                            name: op.operationName,
+                            expectedDuration: `${op.timeMinutes} min`
+                        }))
+                    };
+                }),
+                ecos: ecos.map((e: any) => {
+                    // Map backend ECO structure to frontend format
+                    // Backend uses currentStage (NEW, APPROVAL_1, APPROVAL_2, DONE)
+                    // Frontend expects status (Draft, Pending, Approved, Rejected)
+                    const stageToStatus: Record<string, string> = {
+                        "NEW": "Draft",
+                        "APPROVAL_1": "Pending",
+                        "APPROVAL_2": "Pending",
+                        "DONE": "Approved"
+                    };
+                    
+                    // Check if there are any rejected approvals
+                    const hasRejected = e.approvals?.some((a: any) => a.status === "REJECTED");
+                    const status = hasRejected ? "Rejected" : (stageToStatus[e.currentStage] || e.currentStage || "Draft");
+                    
+                    return {
+                        ...e,
+                        id: e.id.toString(),
+                        status: status,
+                        type: e.ecoType === "PRODUCT" ? "Product" : (e.ecoType === "BOM" ? "BoM" : e.ecoType),
+                        product: e.product?.name || e.productId || "",
+                        bom: e.bom?.reference || e.bomId || "",
+                        createdBy: e.user?.name || e.user?.email || e.createdBy || "",
+                        date: e.createdAt ? new Date(e.createdAt).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+                        changes: 0, // Can be calculated from changesData if needed
+                        effectiveDate: e.changesData?.effectiveDate || "",
+                        createNewVersion: e.versionUpdate || false
+                    };
+                }),
             }));
         } catch (error) {
             console.error("Failed to fetch data:", error);
@@ -159,44 +203,110 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
-    const addBoM = async (bom: BoM) => {
+    const addBoM = async (bom: BoM, productId?: string, rawComponents?: string[], operations?: Array<{ operationName: string; timeMinutes: number }>) => {
         try {
-            const newBoM = await api.boms.create(bom);
-            setData(prev => ({
-                ...prev,
-                boms: [newBoM, ...prev.boms]
-            }));
+            let finalProductId = productId;
+            if (!finalProductId && bom.linkedProduct) {
+                const product = data.products.find(p => p.name === bom.linkedProduct);
+                if (!product) {
+                    throw new Error("Product not found");
+                }
+                finalProductId = product.id;
+            }
+
+            const bomOperations = operations || (bom.workOrders || []).map((wo: any) => {
+                let timeMinutes = 30;
+                if (wo.expectedDuration) {
+                    const duration = wo.expectedDuration.toLowerCase();
+                    const hoursMatch = duration.match(/(\d+)\s*h/);
+                    const minutesMatch = duration.match(/(\d+)\s*min/);
+                    if (hoursMatch) timeMinutes += parseInt(hoursMatch[1]) * 60;
+                    if (minutesMatch) timeMinutes += parseInt(minutesMatch[1]);
+                }
+                return {
+                    operationName: wo.name,
+                    timeMinutes: timeMinutes
+                };
+            });
+
+            const bomPayload = {
+                productId: finalProductId!,
+                reference: bom.reference || "BOM-001",
+                rawComponents: rawComponents ?? (bom.components || []),
+                components: [],
+                operations: bomOperations
+            };
+
+            await api.boms.create(bomPayload);
+            
+            // Refresh data from database to get the newly created BOM with all its fields
+            await refreshData();
         } catch (err) {
             console.error("Failed to create BoM:", err);
+            throw err; // Re-throw to allow error handling in the component
         }
     };
 
     const updateBoM = async (bom: BoM) => {
         try {
-            await api.boms.update(bom.id, bom);
-            setData(prev => ({
-                ...prev,
-                boms: prev.boms.map(b => b.id === bom.id ? bom : b)
-            }));
+            const ops = (bom.workOrders || []).map((wo: any) => {
+                let timeMinutes = 30;
+                if (wo.expectedDuration) {
+                    const duration = wo.expectedDuration.toLowerCase();
+                    const hoursMatch = duration.match(/(\d+)\s*h/);
+                    const minutesMatch = duration.match(/(\d+)\s*min/);
+                    if (hoursMatch) timeMinutes += parseInt(hoursMatch[1]) * 60;
+                    if (minutesMatch) timeMinutes += parseInt(minutesMatch[1]);
+                }
+                return { operationName: wo.name, timeMinutes };
+            });
+
+            const payload: { reference?: string; rawComponents?: string[]; operations?: Array<{ operationName: string; timeMinutes: number }> } = {};
+            if (bom.reference) payload.reference = bom.reference;
+            if (bom.components) payload.rawComponents = bom.components;
+            if (ops.length > 0) payload.operations = ops;
+
+            await api.boms.update(bom.id, payload);
+            
+            // Refresh data from database to get updated BOM
+            await refreshData();
         } catch (err) {
             console.error("Failed to update BoM:", err);
+            throw err; // Re-throw to allow error handling in the component
         }
     };
 
     const addECO = async (eco: ECO) => {
         try {
+            // Find product ID from product name if product is provided as string
+            let productId: string | undefined;
+            if (eco.product) {
+                const product = data.products.find(p => p.name === eco.product);
+                productId = product?.id;
+            }
+            
+            // Find BOM ID from BOM reference if BOM is provided as string
+            let bomId: string | undefined;
+            if (eco.bom) {
+                const bom = data.boms.find(b => b.reference === eco.bom || b.id === eco.bom);
+                bomId = bom?.id;
+            }
+            
             const newEco = await api.ecos.create({
                 title: eco.title,
-                ecoType: eco.type.toUpperCase(), // Backend expects UPPERCASE
-                product: eco.product,
-                // Add other necessary fields
+                description: eco.title, // Use title as description if not provided
+                ecoType: eco.type.toUpperCase() as "PRODUCT" | "BOM", // Backend expects UPPERCASE
+                productId: productId,
+                bomId: bomId,
+                versionUpdate: eco.createNewVersion || false,
+                changesData: eco.effectiveDate ? { effectiveDate: eco.effectiveDate } : undefined
             });
-            setData(prev => ({
-                ...prev,
-                ecos: [newEco, ...prev.ecos] // Ideally use returned data
-            }));
+            
+            // Refresh data from database to get the newly created ECO with all its fields
+            await refreshData();
         } catch (err) {
-            console.error(err);
+            console.error("Failed to create ECO:", err);
+            throw err; // Re-throw to allow error handling in the component
         }
     };
 

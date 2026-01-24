@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { Errors } from "../errors/common-errors.js";
 import { CreateBOM, UpdateBOM } from "../types/bom.types.js";
@@ -13,41 +14,80 @@ export class BOMService {
       throw Errors.ProductNotFound;
     }
 
-    // Create BOM with components and operations
-    const bom = await prisma.bOM.create({
-      data: {
-        productId: data.productId,
-        status: "ACTIVE",
-        createdBy: userId,
-        components: {
-          create: data.components?.map((comp) => ({
-            componentProductId: comp.componentProductId,
-            quantity: comp.quantity,
-          })),
-        },
-        operations: {
-          create: data.operations?.map((op) => ({
-            operationName: op.operationName,
-            timeMinutes: op.timeMinutes,
-          })),
-        },
-      },
-      include: {
-        components: { include: { componentProduct: true } },
-        operations: true,
-      },
+    // Check reference uniqueness
+    const existing = await prisma.bOM.findUnique({
+      where: { reference: data.reference },
     });
+    if (existing) {
+      throw Errors.BOMReferenceExists;
+    }
 
-    // Audit Log
-    await prisma.auditLog.create({
-      data: {
-        entityType: "BOM",
-        entityId: bom.id,
-        action: "CREATE",
-        changedBy: userId,
-        newValue: bom,
-      },
+    // Next bomVersion for this product (unique on productId + bomVersion)
+    const max = await prisma.bOM.aggregate({
+      where: { productId: data.productId },
+      _max: { bomVersion: true },
     });
+    const bomVersion = (max._max.bomVersion ?? 0) + 1;
+
+    const raw = Array.isArray(data.rawComponents) ? data.rawComponents : [];
+    const comps = data.components ?? [];
+    const ops = data.operations ?? [];
+
+    let bom: Awaited<ReturnType<typeof prisma.bOM.create>>;
+    try {
+      bom = await prisma.bOM.create({
+        data: {
+          productId: data.productId,
+          reference: data.reference,
+          bomVersion,
+          status: "ACTIVE",
+          rawComponents: raw.length > 0 ? (raw as object) : undefined,
+          createdBy: userId,
+          components: {
+            create: comps.map((c) => ({
+              componentProductId: c.componentProductId,
+              quantity: c.quantity,
+            })),
+          },
+          operations: {
+            create: ops.map((op) => ({
+              operationName: op.operationName,
+              timeMinutes: op.timeMinutes,
+            })),
+          },
+        },
+        include: {
+          components: { include: { componentProduct: true } },
+          operations: true,
+        },
+      });
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+        throw Errors.BOMReferenceExists;
+      }
+      throw err;
+    }
+
+    try {
+      await prisma.auditLog.create({
+        data: {
+          entityType: "BOM",
+          entityId: bom.id,
+          action: "CREATE",
+          changedBy: userId,
+          newValue: {
+            id: bom.id,
+            reference: bom.reference,
+            productId: bom.productId,
+            rawComponents: bom.rawComponents,
+            status: bom.status,
+            createdAt: bom.createdAt,
+          },
+        },
+      });
+    } catch (auditErr) {
+      console.error("BOM create audit log failed:", auditErr);
+    }
 
     return bom;
   }
@@ -95,12 +135,27 @@ export class BOMService {
   async updateBOM(bomId: string, data: UpdateBOM, userId: string) {
     const originalBoM = await this.getBOMById(bomId);
 
-    // Update components if provided
-    if (data.components) {
-      // Delete old components
-      await prisma.bOMComponent.deleteMany({ where: { bomId } });
+    if (data.reference !== undefined) {
+      const existing = await prisma.bOM.findFirst({
+        where: { reference: data.reference, id: { not: bomId } },
+      });
+      if (existing) {
+        throw Errors.BOMReferenceExists;
+      }
+    }
 
-      // Create new components
+    const bomUpdate: { reference?: string; rawComponents?: object } = {};
+    if (data.reference !== undefined) bomUpdate.reference = data.reference;
+    if (data.rawComponents !== undefined) bomUpdate.rawComponents = data.rawComponents as object;
+    if (Object.keys(bomUpdate).length > 0) {
+      await prisma.bOM.update({
+        where: { id: bomId },
+        data: bomUpdate,
+      });
+    }
+
+    if (data.components) {
+      await prisma.bOMComponent.deleteMany({ where: { bomId } });
       for (const comp of data.components) {
         await prisma.bOMComponent.create({
           data: {
@@ -112,12 +167,8 @@ export class BOMService {
       }
     }
 
-    // Update operations if provided
     if (data.operations) {
-      // Delete old operations
       await prisma.bOMOperation.deleteMany({ where: { bomId } });
-
-      // Create new operations
       for (const op of data.operations) {
         await prisma.bOMOperation.create({
           data: {
@@ -131,17 +182,32 @@ export class BOMService {
 
     const updatedBoM = await this.getBOMById(bomId);
 
-    // Audit Log
-    await prisma.auditLog.create({
-      data: {
-        entityType: "BOM",
-        entityId: bomId,
-        action: "UPDATE",
-        changedBy: userId,
-        oldValue: originalBoM,
-        newValue: updatedBoM,
-      },
-    });
+    try {
+      await prisma.auditLog.create({
+        data: {
+          entityType: "BOM",
+          entityId: bomId,
+          action: "UPDATE",
+          changedBy: userId,
+          oldValue: {
+            id: originalBoM.id,
+            reference: originalBoM.reference,
+            productId: originalBoM.productId,
+            rawComponents: originalBoM.rawComponents,
+            status: originalBoM.status,
+          },
+          newValue: {
+            id: updatedBoM.id,
+            reference: updatedBoM.reference,
+            productId: updatedBoM.productId,
+            rawComponents: updatedBoM.rawComponents,
+            status: updatedBoM.status,
+          },
+        },
+      });
+    } catch (auditErr) {
+      console.error("BOM update audit log failed:", auditErr);
+    }
 
     return updatedBoM;
   }
