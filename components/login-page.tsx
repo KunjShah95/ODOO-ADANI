@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Mail, Lock, Apple, Chrome, Twitter } from "lucide-react";
+import { Mail, Lock, Apple, Chrome, Twitter, ChevronDown } from "lucide-react";
 
 interface LoginPageProps {
   onRoleSelect?: (role: string) => void;
@@ -22,12 +22,16 @@ const ROLES: RoleConfig[] = [
 ];
 
 export const LoginPage = ({ onRoleSelect, onSignupClick }: LoginPageProps) => {
-  const [selectedRole, setSelectedRole] = useState<string | null>(null);
+  const [selectedRole, setSelectedRole] = useState<string>("");
 
-  const handleRoleSelect = useCallback(
-    (role: string) => {
+  const handleRoleChange = useCallback(
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      const role = e.target.value;
       setSelectedRole(role);
-      onRoleSelect?.(role);
+      if (role) {
+        // Redirect to role login page
+        onRoleSelect?.(role);
+      }
     },
     [onRoleSelect]
   );
@@ -35,43 +39,38 @@ export const LoginPage = ({ onRoleSelect, onSignupClick }: LoginPageProps) => {
   return (
     <div className="min-h-screen w-screen bg-[#0A0E27] flex items-center justify-center p-4">
       <motion.div
-        className="w-full max-w-lg"
+        className="w-full max-w-md"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
         {/* Card Container */}
-        <div className="bg-[#1A1F3F] rounded-3xl border border-[#2D3561] p-20 backdrop-blur-xl shadow-2xl">
+        <div className="bg-[#1A1F3F] rounded-3xl border border-[#2D3561] p-8 backdrop-blur-xl shadow-2xl">
           {/* Logo */}
           <motion.div
-            className="flex justify-center mb-14"
+            className="flex justify-center mb-6"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 100, damping: 15, delay: 0.1 }}
           >
             <motion.div
-              className="w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-lg"
+              className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-lg"
               whileHover={{ scale: 1.1 }}
               transition={{ type: "spring" }}
             >
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+              <svg
+                className="w-8 h-8 text-white"
+                fill="currentColor"
+                viewBox="0 0 24 24"
               >
-                <svg
-                  className="w-12 h-12 text-white"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-                </svg>
-              </motion.div>
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+              </svg>
             </motion.div>
           </motion.div>
 
           {/* Title */}
           <motion.h1
-            className="text-center text-4xl font-bold text-white mb-4"
+            className="text-center text-2xl font-bold text-white mb-2"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.6 }}
@@ -81,12 +80,12 @@ export const LoginPage = ({ onRoleSelect, onSignupClick }: LoginPageProps) => {
 
           {/* Subtitle */}
           <motion.p
-            className="text-center text-base text-gray-400 mb-12"
+            className="text-center text-sm text-gray-400 mb-6"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.6 }}
           >
-            Don&apos;t have an account yet?{" "}
+            Don&apos;t have an account?{" "}
             <button
               onClick={onSignupClick}
               className="text-blue-400 font-semibold hover:text-blue-300 transition-colors duration-200"
@@ -95,140 +94,128 @@ export const LoginPage = ({ onRoleSelect, onSignupClick }: LoginPageProps) => {
             </button>
           </motion.p>
 
-          {/* Role Selection - Large spacing */}
+          {/* Role Selection Dropdown */}
           <motion.div
-            className="space-y-6 mb-12"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
+            className="mb-5"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.5 }}
           >
-            {ROLES.map((role, index) => (
-              <motion.button
-                key={role.id}
-                onClick={() => handleRoleSelect(role.id)}
-                className={`w-full px-6 py-5 rounded-xl font-semibold transition-all border-2 text-lg ${selectedRole === role.id
-                    ? "bg-blue-500 border-blue-400 text-white shadow-lg shadow-blue-500/50"
-                    : "bg-[#232A4A] border-[#2D3561] text-gray-300 hover:border-blue-400 hover:bg-[#2A3250] hover:text-blue-300 hover:shadow-md hover:shadow-blue-500/20"
-                  }`}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.5 + index * 0.08, duration: 0.4 }}
+            <label className="block text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wide">
+              Select Role
+            </label>
+            <div className="relative">
+              <select
+                value={selectedRole}
+                onChange={handleRoleChange}
+                className="w-full bg-[#232A4A] border-2 border-[#2D3561] text-white text-sm rounded-lg py-3 pl-4 pr-10 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 transition-all duration-300 appearance-none cursor-pointer"
               >
-                {role.name}
-              </motion.button>
-            ))}
+                <option value="" disabled className="bg-[#232A4A] text-gray-400">
+                  Choose your role...
+                </option>
+                {ROLES.map((role) => (
+                  <option key={role.id} value={role.id} className="bg-[#232A4A] text-white py-2">
+                    {role.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+            </div>
           </motion.div>
 
           {/* Email Input */}
           <motion.div
-            className="mb-6"
+            className="mb-4"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.75, duration: 0.5 }}
+            transition={{ delay: 0.5, duration: 0.5 }}
           >
-            <label className="block text-sm font-semibold text-gray-400 mb-3 uppercase tracking-wide">
+            <label className="block text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wide">
               Email Address
             </label>
             <div className="relative group">
-              <Mail className="absolute left-5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-500 group-focus-within:text-blue-400 transition-colors" />
+              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-blue-400 transition-colors" />
               <input
                 type="email"
-                placeholder="your@email.com"
-                className="w-full bg-[#232A4A] border-2 border-[#2D3561] text-white text-base placeholder-gray-600 rounded-xl py-4 pl-14 pr-5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 transition-all duration-300"
+                placeholder="engineer@ecoflow.com"
+                className="w-full bg-[#232A4A] border-2 border-[#2D3561] text-white text-sm placeholder-gray-600 rounded-lg py-3 pl-10 pr-4 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 transition-all duration-300"
               />
             </div>
           </motion.div>
 
           {/* Password Input */}
           <motion.div
-            className="mb-12"
+            className="mb-6"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.85, duration: 0.5 }}
+            transition={{ delay: 0.6, duration: 0.5 }}
           >
-            <label className="block text-sm font-semibold text-gray-400 mb-3 uppercase tracking-wide">
+            <label className="block text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wide">
               Password
             </label>
             <div className="relative group">
-              <Lock className="absolute left-5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-500 group-focus-within:text-blue-400 transition-colors" />
+              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-blue-400 transition-colors" />
               <input
                 type="password"
                 placeholder="••••••••"
-                className="w-full bg-[#232A4A] border-2 border-[#2D3561] text-white text-base placeholder-gray-600 rounded-xl py-4 pl-14 pr-5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 transition-all duration-300"
+                className="w-full bg-[#232A4A] border-2 border-[#2D3561] text-white text-sm placeholder-gray-600 rounded-lg py-3 pl-10 pr-4 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 transition-all duration-300"
               />
             </div>
           </motion.div>
 
           {/* Login Button */}
           <motion.button
-            className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:from-blue-600 hover:via-blue-700 hover:to-blue-800 text-white font-bold text-lg py-4 rounded-xl transition-all mb-12 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50"
-            whileHover={{ scale: 1.02, boxShadow: "0 0 30px rgba(59, 130, 246, 0.6)" }}
+            className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:from-blue-600 hover:via-blue-700 hover:to-blue-800 text-white font-bold text-base py-3 rounded-lg transition-all mb-6 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50"
+            whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.95, duration: 0.5 }}
+            transition={{ delay: 0.7, duration: 0.5 }}
           >
-            Login
+            Sign In
           </motion.button>
 
           {/* Divider */}
           <motion.div
-            className="flex items-center gap-4 mb-10"
+            className="flex items-center my-6"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1.05, duration: 0.5 }}
+            transition={{ delay: 0.8, duration: 0.5 }}
           >
-            <div className="flex-1 h-px bg-gradient-to-r from-[#2D3561] to-transparent" />
-            <span className="text-gray-500 text-sm font-medium">OR</span>
-            <div className="flex-1 h-px bg-gradient-to-l from-[#2D3561] to-transparent" />
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#2D3561] to-transparent" />
+            <span className="px-3 text-xs text-gray-500 font-medium">Or continue with</span>
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#2D3561] to-transparent" />
           </motion.div>
 
-          {/* Social Buttons - Improved spacing */}
+          {/* Social Login */}
           <motion.div
-            className="grid grid-cols-3 gap-4 mb-12"
+            className="flex justify-center gap-3"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.15, duration: 0.5 }}
+            transition={{ delay: 0.9, duration: 0.5 }}
           >
-            {/* Apple */}
             <motion.button
-              className="bg-[#232A4A] hover:bg-[#2A3250] border-2 border-[#2D3561] hover:border-blue-400 rounded-xl py-3.5 text-white transition-all flex items-center justify-center group shadow-md hover:shadow-lg hover:shadow-blue-500/20"
-              whileHover={{ scale: 1.05 }}
+              className="w-11 h-11 bg-[#232A4A] border-2 border-[#2D3561] rounded-lg flex items-center justify-center text-gray-400 hover:border-blue-400 hover:text-blue-400 hover:bg-[#2A3250] transition-all"
+              whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Apple className="w-5 h-5 group-hover:text-blue-400 transition-colors" />
+              <Chrome className="w-5 h-5" />
             </motion.button>
-
-            {/* Google */}
             <motion.button
-              className="bg-[#232A4A] hover:bg-[#2A3250] border-2 border-[#2D3561] hover:border-blue-400 rounded-xl py-3.5 text-white transition-all flex items-center justify-center group shadow-md hover:shadow-lg hover:shadow-blue-500/20"
-              whileHover={{ scale: 1.05 }}
+              className="w-11 h-11 bg-[#232A4A] border-2 border-[#2D3561] rounded-lg flex items-center justify-center text-gray-400 hover:border-blue-400 hover:text-blue-400 hover:bg-[#2A3250] transition-all"
+              whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Chrome className="w-5 h-5 group-hover:text-blue-400 transition-colors" />
+              <Apple className="w-5 h-5" />
             </motion.button>
-
-            {/* X/Twitter */}
             <motion.button
-              className="bg-[#232A4A] hover:bg-[#2A3250] border-2 border-[#2D3561] hover:border-blue-400 rounded-xl py-3.5 text-white transition-all flex items-center justify-center group shadow-md hover:shadow-lg hover:shadow-blue-500/20"
-              whileHover={{ scale: 1.05 }}
+              className="w-11 h-11 bg-[#232A4A] border-2 border-[#2D3561] rounded-lg flex items-center justify-center text-gray-400 hover:border-blue-400 hover:text-blue-400 hover:bg-[#2A3250] transition-all"
+              whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Twitter className="w-5 h-5 group-hover:text-blue-400 transition-colors" />
+              <Twitter className="w-5 h-5" />
             </motion.button>
           </motion.div>
-
-          {/* Footer */}
-          <motion.p
-            className="text-center text-xs text-gray-500 font-medium"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.25, duration: 0.6 }}
-          >
-            © 2024 ECOFLOW SYSTEM&apos;S INC.
-          </motion.p>
         </div>
       </motion.div>
     </div>

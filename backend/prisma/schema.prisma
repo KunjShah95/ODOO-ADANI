@@ -1,0 +1,276 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ENUMS
+
+enum UserRole {
+  ENGINEER
+  APPROVER
+  ADMIN
+  OPERATIONS
+}
+
+enum ECOType {
+  PRODUCT
+  BOM
+}
+
+enum ECOStage {
+  NEW
+  APPROVAL_1
+  APPROVAL_2
+  DONE
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum VersionStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum ProductStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum BOMStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  APPROVE
+  ACTIVATE
+  ARCHIVE
+  REJECT
+}
+
+enum AuditEntityType {
+  PRODUCT
+  BOM
+  ECO
+  USER
+}
+
+
+// USERS & AUTH
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  passwordHash String
+  role      UserRole @default(ENGINEER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  createdECOs         ECO[]               @relation("createdBy")
+  createdProducts     Product[]           @relation("createdBy")
+  createdBOMs         BOM[]               @relation("createdBy")
+  ecoApprovals        ECOApproval[]       @relation("approver")
+  auditLogs           AuditLog[]          @relation("changedBy")
+
+  @@map("users")
+}
+
+// PRODUCTS & VERSIONS
+
+model Product {
+  id              String        @id @default(cuid())
+  name            String        @unique
+  currentVersion  Int           @default(1)
+  status          ProductStatus @default(ACTIVE)
+  createdBy       String
+  user            User          @relation("createdBy", fields: [createdBy], references: [id])
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // Relations
+  versions    ProductVersion[]
+  boms        BOM[]
+  ecos        ECO[]              @relation("product")
+  bomComponents BOMComponent[]   @relation("componentProduct")
+
+  @@index([currentVersion])
+  @@index([name, currentVersion])
+  @@map("products")
+}
+
+model ProductVersion {
+  id              String        @id @default(cuid())
+  productId       String
+  product         Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  versionNumber   Int
+  salePrice       Float
+  costPrice       Float
+  status          VersionStatus @default(ACTIVE)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([productId, versionNumber])
+  @@index([productId, status])
+  @@map("product_versions")
+}
+
+// BOMs (Bills of Materials)
+
+model BOM {
+  id          String    @id @default(cuid())
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  bomVersion  Int       @default(1)
+  status      BOMStatus @default(ACTIVE)
+  createdBy   String
+  user        User      @relation("createdBy", fields: [createdBy], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  components  BOMComponent[]
+  operations  BOMOperation[]
+  ecos        ECO[]         @relation("bom")
+
+  @@unique([productId, bomVersion])
+  @@index([productId, status])
+  @@map("boms")
+}
+
+model BOMComponent {
+  id                  String   @id @default(cuid())
+  bomId               String
+  bom                 BOM      @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  componentProductId  String
+  componentProduct    Product  @relation("componentProduct", fields: [componentProductId], references: [id])
+  quantity            Float
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([bomId, componentProductId])
+  @@index([bomId])
+  @@index([componentProductId])
+  @@map("bom_components")
+}
+
+model BOMOperation {
+  id              String   @id @default(cuid())
+  bomId           String
+  bom             BOM      @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  operationName   String
+  timeMinutes     Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([bomId])
+  @@map("bom_operations")
+}
+
+// ECOs (Engineering Change Orders)
+
+model ECO {
+  id                String         @id @default(cuid())
+  title             String
+  description       String?
+  ecoType           ECOType
+  productId         String?
+  product           Product?       @relation("product", fields: [productId], references: [id], onDelete: SetNull)
+  bomId             String?
+  bom               BOM?           @relation("bom", fields: [bomId], references: [id], onDelete: SetNull)
+  currentStage      ECOStage       @default(NEW)
+  versionUpdate     Boolean        @default(false)
+  changesData       Json?          // Flexible JSON for storing changes (prices, components, etc.)
+  createdBy         String
+  user              User           @relation("createdBy", fields: [createdBy], references: [id])
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  // Relations
+  approvals         ECOApproval[]
+  auditLogs         AuditLog[]     @relation("eco")
+
+  @@index([currentStage, createdAt])
+  @@index([ecoType])
+  @@index([productId])
+  @@index([bomId])
+  @@map("ecos")
+}
+
+model ECOApproval {
+  id          String           @id @default(cuid())
+  ecoId       String
+  eco         ECO              @relation(fields: [ecoId], references: [id], onDelete: Cascade)
+  approverId  String
+  approver    User             @relation("approver", fields: [approverId], references: [id])
+  stage       ECOStage
+  notes       String?
+  status      ApprovalStatus   @default(PENDING)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([ecoId, approverId, stage])
+  @@index([ecoId, stage])
+  @@index([approverId])
+  @@map("eco_approvals")
+}
+
+// STAGE CONFIGURATION
+
+model StageConfig {
+  id                  String   @id @default(cuid())
+  stageName           String   @unique
+  sequence            Int      @unique
+  approvalRequired    Boolean  @default(true)
+  approverRole        UserRole?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([sequence])
+  @@map("stage_configs")
+}
+
+model ApprovalRule {
+  id                  String   @id @default(cuid())
+  ecoType             ECOType
+  stage               ECOStage
+  mandatoryApprovers  Int      @default(1)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([ecoType, stage])
+  @@map("approval_rules")
+}
+
+// AUDIT TRAIL
+
+model AuditLog {
+  id          String            @id @default(cuid())
+  entityType  AuditEntityType
+  entityId    String
+  action      AuditAction
+  changedBy   String
+  user        User              @relation("changedBy", fields: [changedBy], references: [id])
+  oldValue    Json?
+  newValue    Json?
+  eco         ECO?              @relation("eco", fields: [entityId], references: [id], onDelete: SetNull)
+  createdAt   DateTime          @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([changedBy, createdAt])
+  @@map("audit_logs")
+}

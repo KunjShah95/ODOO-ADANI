@@ -145,7 +145,7 @@ export const RoleLoginForm = ({ role, onBack, onSuccess }: RoleLoginFormProps) =
         transition={{ duration: 0.6 }}
       >
         {/* Card Container */}
-        <div className="bg-[#1A1F3F] rounded-3xl border border-[#2D3561] p-20 backdrop-blur-xl shadow-2xl">
+        <div className="bg-[#1A1F3F] rounded-3xl border border-[#2D3561] p-16 backdrop-blur-xl shadow-2xl">
           {/* Back Button */}
           <motion.button
             onClick={onBack}

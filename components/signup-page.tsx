@@ -35,22 +35,22 @@ export const SignupPage = ({ onRoleSelect, onLoginClick }: SignupPageProps) => {
   return (
     <div className="min-h-screen w-screen bg-[#0A0E27] flex items-center justify-center p-4">
       <motion.div
-        className="w-full max-w-lg"
+        className="w-full max-w-md"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
         {/* Card Container */}
-        <div className="bg-[#1A1F3F] rounded-3xl border border-[#2D3561] p-20 backdrop-blur-xl shadow-2xl">
+        <div className="bg-[#1A1F3F] rounded-3xl border border-[#2D3561] p-16 backdrop-blur-xl shadow-2xl">
           {/* Logo */}
           <motion.div
-            className="flex justify-center mb-14"
+            className="flex justify-center mb-10"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 100, damping: 15, delay: 0.1 }}
           >
             <motion.div
-              className="w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-lg"
+              className="w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-lg"
               whileHover={{ scale: 1.1 }}
               transition={{ type: "spring" }}
             >
@@ -59,7 +59,7 @@ export const SignupPage = ({ onRoleSelect, onLoginClick }: SignupPageProps) => {
                 transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
               >
                 <svg
-                  className="w-12 h-12 text-white"
+                  className="w-10 h-10 text-white"
                   fill="currentColor"
                   viewBox="0 0 24 24"
                 >
@@ -71,7 +71,7 @@ export const SignupPage = ({ onRoleSelect, onLoginClick }: SignupPageProps) => {
 
           {/* Title */}
           <motion.h1
-            className="text-center text-4xl font-bold text-white mb-4"
+            className="text-center text-3xl font-bold text-white mb-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.6 }}
@@ -81,7 +81,7 @@ export const SignupPage = ({ onRoleSelect, onLoginClick }: SignupPageProps) => {
 
           {/* Subtitle */}
           <motion.p
-            className="text-center text-base text-gray-400 mb-14"
+            className="text-center text-sm text-gray-400 mb-10"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.6 }}
@@ -97,7 +97,7 @@ export const SignupPage = ({ onRoleSelect, onLoginClick }: SignupPageProps) => {
 
           {/* Role Selection - Large spacing */}
           <motion.div
-            className="space-y-5 mb-14"
+            className="space-y-4 mb-10"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4, duration: 0.6 }}
@@ -204,7 +204,7 @@ export const SignupPage = ({ onRoleSelect, onLoginClick }: SignupPageProps) => {
 
           {/* Sign Up Button */}
           <motion.button
-            className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:from-blue-600 hover:via-blue-700 hover:to-blue-800 text-white font-bold py-4 rounded-xl transition-all mb-12 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50"
+            className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:from-blue-600 hover:via-blue-700 hover:to-blue-800 text-white font-bold py-3.5 rounded-xl transition-all mb-8 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50"
             whileHover={{ scale: 1.02, boxShadow: "0 0 30px rgba(59, 130, 246, 0.6)" }}
             whileTap={{ scale: 0.98 }}
             initial={{ opacity: 0, y: 10 }}
@@ -216,7 +216,7 @@ export const SignupPage = ({ onRoleSelect, onLoginClick }: SignupPageProps) => {
 
           {/* Divider */}
           <motion.div
-            className="flex items-center gap-4 mb-10"
+            className="flex items-center gap-4 mb-8"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.2, duration: 0.5 }}
@@ -228,7 +228,7 @@ export const SignupPage = ({ onRoleSelect, onLoginClick }: SignupPageProps) => {
 
           {/* Social Buttons - Improved spacing */}
           <motion.div
-            className="grid grid-cols-3 gap-4 mb-12"
+            className="grid grid-cols-3 gap-4 mb-8"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.3, duration: 0.5 }}

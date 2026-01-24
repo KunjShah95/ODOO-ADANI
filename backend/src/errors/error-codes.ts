@@ -1,0 +1,8 @@
+// src/errors/error-codes.ts
+
+export enum ErrorCode {
+  VALIDATION_ERROR = "VALIDATION_ERROR",
+  NOT_FOUND = "NOT_FOUND",
+  UNAUTHORIZED = "UNAUTHORIZED",
+  INTERNAL_ERROR = "INTERNAL_ERROR"
+}

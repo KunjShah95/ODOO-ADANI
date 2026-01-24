@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { LoginPage } from "@/components/login-page";
 import { RoleLoginForm } from "@/components/role-login-form";
-import { DashboardPage } from "@/components/dashboard-page";
+import { MainDashboard } from "@/components/main-dashboard";
+import { AppDataProvider } from "@/context/AppDataContext";
 
 export default function Home() {
   const [currentPage, setCurrentPage] = useState<
@@ -34,23 +35,25 @@ export default function Home() {
   };
 
   return (
-    <main>
-      {/* Login Flow */}
-      {currentPage === "login" && (
-        <LoginPage onRoleSelect={handleRoleSelectLogin} onSignupClick={handleSwitchToSignup} />
-      )}
+    <AppDataProvider>
+      <main>
+        {/* Login Flow */}
+        {currentPage === "login" && (
+          <LoginPage onRoleSelect={handleRoleSelectLogin} onSignupClick={handleSwitchToSignup} />
+        )}
 
-      {currentPage === "roleLogin" && selectedRole && (
-        <RoleLoginForm role={selectedRole} onBack={handleBackToLogin} onSuccess={handleAuthSuccess} />
-      )}
+        {currentPage === "roleLogin" && selectedRole && (
+          <RoleLoginForm role={selectedRole} onBack={handleBackToLogin} onSuccess={handleAuthSuccess} />
+        )}
 
-      {/* Dashboard */}
-      {currentPage === "dashboard" && selectedRole && (
-        <DashboardPage
-          role={selectedRole as "engineer" | "approver" | "operations" | "admin"}
-          userName={userName}
-        />
-      )}
-    </main>
+        {/* Dashboard */}
+        {currentPage === "dashboard" && selectedRole && (
+          <MainDashboard
+            role={selectedRole as "engineer" | "approver" | "operations" | "admin"}
+            userName={userName}
+          />
+        )}
+      </main>
+    </AppDataProvider>
   );
 }
