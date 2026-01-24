@@ -5,7 +5,7 @@ import { authenticateToken, authorizeRole } from "../middleware/auth.middleware.
 
 const router = Router();
 
-router.use(authenticateToken, authorizeRole("ADMIN"));
+router.use(authenticateToken, authorizeRole("Approver", "Admin"));
 
 router.get(
   "/rules",
