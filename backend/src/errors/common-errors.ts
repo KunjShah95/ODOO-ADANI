@@ -30,19 +30,21 @@ export class ValidationError extends AppError {
 }
 
 // Factory functions for creating errors with custom messages
-export const createNotFoundError = (resource: string) => 
+export const createNotFoundError = (resource: string) =>
   new NotFoundError(`${resource} not found`);
 
-export const createConflictError = (message: string) => 
+export const createConflictError = (message: string) =>
   new ConflictError(message);
 
-export const createValidationError = (message: string) => 
+export const createValidationError = (message: string) =>
   new ValidationError(message);
 
 // Specific error instances for common use cases
 export const Errors = {
   // Authentication errors
   InvalidCredentials: new UnauthorizedError("Invalid email or password"),
+  EmailAlreadyExists: new ConflictError("Email already exists"),
+
   NoToken: new UnauthorizedError("No token provided"),
   InvalidToken: new UnauthorizedError("Invalid token"),
   InsufficientPermissions: new UnauthorizedError("Insufficient permissions"),

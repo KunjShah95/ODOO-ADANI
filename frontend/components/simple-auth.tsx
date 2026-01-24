@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Lock, User, Check, Chrome, Apple, Twitter, ChevronDown } from "lucide-react";
-
+import { useAppData } from "@/context/AppDataContext";
+import { api } from "@/lib/api";
 interface SimpleAuthProps {
     onLogin: (email: string, password: string) => void;
     onSignup: (username: string, email: string, password: string) => void;
@@ -36,22 +37,37 @@ export const SimpleAuth = ({ onLogin, onSignup }: SimpleAuthProps) => {
         return Object.keys(newErrors).length === 0;
     };
 
+
+    const { refreshData } = useAppData();
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!validateForm()) return;
 
         setIsLoading(true);
+        setErrors({});
 
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        try {
+            let response;
+            if (isLogin) {
+                response = await api.auth.login(email, password);
+            } else {
+                response = await api.auth.signup(username, email, password);
+            }
 
-        if (isLogin) {
-            onLogin(email, password);
-        } else {
-            onSignup(username, email, password);
+            localStorage.setItem("token", response.token);
+            await refreshData();
+
+            if (isLogin) {
+                onLogin(email, password); // Kept for compatibility with parent
+            } else {
+                onSignup(username, email, password);
+            }
+        } catch (err: any) {
+            setErrors({ ...errors, form: err.message || "Authentication failed" });
+        } finally {
+            setIsLoading(false);
         }
-
-        setIsLoading(false);
     };
 
     const handleSocialLogin = (provider: string) => {
@@ -101,6 +117,11 @@ export const SimpleAuth = ({ onLogin, onSignup }: SimpleAuthProps) => {
                                 {isLogin ? "Sign up" : "Sign in"}
                             </button>
                         </p>
+                        {errors.form && (
+                            <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 mx-8 mt-4">
+                                <p className="text-red-400 text-sm text-center">{errors.form}</p>
+                            </div>
+                        )}
                     </motion.div>
 
                     {/* Form */}

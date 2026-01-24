@@ -18,7 +18,7 @@ export const app = express();
 
 app.use(
     cors({
-        origin: "http://localhost:3000",
+        origin: "*",
         credentials: true,
     })
 );
@@ -36,5 +36,8 @@ app.use("/api/ecos", ecoRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/stages", stageRoutes);
+
+// Static files for uploads
+app.use("/uploads", express.static("uploads"));
 
 app.use(errorHandler);

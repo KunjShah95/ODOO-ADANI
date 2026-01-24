@@ -3,33 +3,21 @@
 import { motion } from "framer-motion";
 import { Package, Search, Plus, Save, Upload, FileText, File, X, Info } from "lucide-react";
 import { useState, useRef } from "react";
+import { useAppData } from "@/context/AppDataContext";
 
 interface ProductsPageProps {
     role: "engineer" | "approver" | "operations" | "admin";
 }
 
-interface Product {
-    id: number;
-    name: string;
-    version: string;
-    status: string;
-    salePrice: string;
-    costPrice: string;
-    attachments: File[];
-}
+
 
 const ProductsPage = ({ role }: ProductsPageProps) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // State for products list
-    const [products, setProducts] = useState<Product[]>([
-        { id: 1, name: "Iphone 17", version: "2", status: "Active", salePrice: "230", costPrice: "150", attachments: [] },
-        { id: 2, name: "Desktop PC", version: "1.5", status: "Active", salePrice: "980", costPrice: "720", attachments: [] },
-        { id: 3, name: "Tablet 10", version: "3.1", status: "Active", salePrice: "650", costPrice: "480", attachments: [] },
-        { id: 4, name: "Monitor 24", version: "1.2", status: "Archived", salePrice: "320", costPrice: "210", attachments: [] },
-    ]);
+    const { data, addProduct, updateProduct } = useAppData();
+    const products = data.products;
 
-    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+    const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
     const [searchTerm, setSearchTerm] = useState("");
 
     // Editable fields state
@@ -45,14 +33,14 @@ const ProductsPage = ({ role }: ProductsPageProps) => {
     ).filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
     const handleNewProduct = () => {
-        const newId = Math.max(...products.map(p => p.id), 0) + 1;
-        const newProduct: Product = {
-            id: newId,
+        // ID is handled by backend, so we use a temporary placeholder or empty string for new
+        const newProduct = {
+            id: "", // Empty ID signifies new
             name: "",
             version: "1.0",
             status: "Active",
-            salePrice: "0",
-            costPrice: "0",
+            salePrice: 0,
+            costPrice: 0,
             attachments: []
         };
         setSelectedProduct(newProduct);
@@ -63,12 +51,16 @@ const ProductsPage = ({ role }: ProductsPageProps) => {
         setAttachments([]);
     };
 
-    const handleSelectProduct = (product: Product) => {
+    const handleSelectProduct = (product: any) => {
         setSelectedProduct(product);
         setProductName(product.name);
-        setSalePrice(product.salePrice);
-        setCostPrice(product.costPrice);
-        setVersion(product.version);
+        // Get prices from the latest version if available, otherwise use fallback
+        const latestVersion = product.versions && product.versions.length > 0 
+            ? product.versions[0] 
+            : product;
+        setSalePrice((latestVersion.salePrice || product.salePrice || 0).toString());
+        setCostPrice((latestVersion.costPrice || product.costPrice || 0).toString());
+        setVersion(product.version || "1.0");
         setAttachments(product.attachments || []);
     };
 
@@ -102,35 +94,32 @@ const ProductsPage = ({ role }: ProductsPageProps) => {
         setAttachments(attachments.filter((_, i) => i !== index));
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (!productName.trim()) {
             alert("Product name is required!");
             return;
         }
 
         if (selectedProduct) {
-            const updatedProduct = {
+            const productData = {
                 ...selectedProduct,
                 name: productName,
-                salePrice: salePrice,
-                costPrice: costPrice,
+                salePrice: parseFloat(salePrice),
+                costPrice: parseFloat(costPrice),
                 version: version,
                 attachments: attachments
             };
 
-            const existingIndex = products.findIndex(p => p.id === selectedProduct.id);
-
-            if (existingIndex >= 0) {
-                const newProducts = [...products];
-                newProducts[existingIndex] = updatedProduct;
-                setProducts(newProducts);
-                alert(`Product "${productName}" updated successfully!\nVersion: ${version}\nAttachments: ${attachments.length}`);
+            if (selectedProduct.id) {
+                // Update
+                updateProduct(productData);
+                alert(`Product "${productName}" updated successfully!`);
             } else {
-                setProducts([updatedProduct, ...products]);
-                alert(`New product "${productName}" created successfully!\nVersion: ${version}\nAttachments: ${attachments.length}`);
+                // Create
+                await addProduct(productData);
+                alert(`New product "${productName}" created successfully!`);
+                setSelectedProduct(null); // Reset selection after create
             }
-
-            setSelectedProduct(updatedProduct);
         }
     };
 

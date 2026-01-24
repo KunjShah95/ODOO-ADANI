@@ -798,7 +798,6 @@ export const RoleSignupForm = ({ role, onBack, onSuccess }: RoleSignupFormProps)
                 type="submit"
                 disabled={isLoading}
                 className="w-full h-12 bg-linear-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                variants={buttonVariants}
               >
                 {isLoading ? (
                   <>

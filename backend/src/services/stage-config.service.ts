@@ -100,7 +100,7 @@ export class StageConfigService {
     await this.getStageConfigById(id);
 
     // Check if any ECOs reference this stage
-    const ecoWithStage = await prisma.eco.findFirst({
+    const ecoWithStage = await prisma.eCO.findFirst({
       where: {
         currentStage: (await this.getStageConfigById(id)).stageName as any,
       },

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EcoType, EcoStage } from "@prisma/client";
+import { ECOType, ECOStage } from "@prisma/client";
 
 export const CreateECOSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),

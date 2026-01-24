@@ -1,19 +1,20 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
+import { api } from "@/lib/api";
 
 interface Product {
-    id: number;
+    id: string; // Changed to string
     name: string;
     version: string;
     status: string;
-    salePrice: string;
-    costPrice: string;
+    salePrice: number; // Changed to number to match backend
+    costPrice: number; // Changed to number to match backend
     attachments: File[];
 }
 
 interface BoM {
-    id: number;
+    id: string; // Changed to string
     linkedProduct: string;
     reference: string;
     status: string;
@@ -45,137 +46,220 @@ interface AppData {
 
 interface AppContextType {
     data: AppData;
-    addProduct: (product: Product) => void;
+    isLoading: boolean;
+    refreshData: () => Promise<void>;
+    addProduct: (product: Product) => Promise<void>;
     updateProduct: (product: Product) => void;
     addBoM: (bom: BoM) => void;
     updateBoM: (bom: BoM) => void;
-    addECO: (eco: ECO) => void;
-    updateECO: (eco: ECO) => void;
-    addStage: (stage: string) => void;
-    removeStage: (stage: string) => void;
+    addECO: (eco: ECO) => Promise<void>;
+    updateECO: (eco: ECO) => Promise<void>;
+    approveECO: (id: string) => Promise<void>;
+    rejectECO: (id: string) => Promise<void>;
+    addStage: (stage: string) => Promise<void>;
+    removeStage: (stage: string) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppDataProvider = ({ children }: { children: ReactNode }) => {
+    const [isLoading, setIsLoading] = useState(false);
     const [data, setData] = useState<AppData>({
-        products: [
-            { id: 1, name: "Iphone 17", version: "2", status: "Active", salePrice: "230", costPrice: "150", attachments: [] },
-            { id: 2, name: "Desktop PC", version: "1.5", status: "Active", salePrice: "980", costPrice: "720", attachments: [] },
-            { id: 3, name: "Tablet 10", version: "3.1", status: "Active", salePrice: "650", costPrice: "480", attachments: [] },
-            { id: 4, name: "Monitor 24", version: "1.2", status: "Archived", salePrice: "320", costPrice: "210", attachments: [] },
-        ],
-        boms: [
-            { id: 1, linkedProduct: "Laptop", reference: "(001)", status: "Active", quantity: 100, components: [], workOrders: [] },
-            { id: 2, linkedProduct: "Desktop", reference: "(002)", status: "Active", quantity: 50, components: [], workOrders: [] },
-            { id: 3, linkedProduct: "Tablet", reference: "(003)", status: "Archived", quantity: 75, components: [], workOrders: [] },
-        ],
-        ecos: [
-            {
-                id: "XYZ",
-                title: "Change screw type",
-                type: "BoM",
-                product: "Laptop 17",
-                status: "Pending",
-                createdBy: "engineer",
-                date: new Date().toISOString().split('T')[0],
-                changes: 3,
-                effectiveDate: "2024-02-01",
-                createNewVersion: true
-            },
-            {
-                id: "ABC",
-                title: "Update processor",
-                type: "Product",
-                product: "Desktop PC",
-                status: "Approved",
-                createdBy: "engineer",
-                date: "2024-01-18",
-                changes: 2,
-                effectiveDate: "2024-02-15",
-                createNewVersion: false
-            },
-            {
-                id: "DEF",
-                title: "Modify assembly",
-                type: "BoM",
-                product: "Tablet 10",
-                status: "Draft",
-                createdBy: "engineer",
-                date: "2024-01-22",
-                changes: 5,
-                effectiveDate: "2024-03-01",
-                createNewVersion: true
-            },
-        ],
+        products: [],
+        boms: [],
+        ecos: [],
         stages: ["New", "Done"],
     });
 
-    const addProduct = (product: Product) => {
-        setData(prev => ({
-            ...prev,
-            products: [product, ...prev.products]
-        }));
+    const refreshData = useCallback(async () => {
+        setIsLoading(true);
+        try {
+            const [products, boms, ecos] = await Promise.all([
+                api.products.getAll().catch(() => []),
+                api.boms.getAll().catch(() => []),
+                api.ecos.getAll().catch(() => []),
+            ]);
+
+            setData(prev => ({
+                ...prev,
+                products: products.map((p: any) => ({ ...p, id: p.id.toString(), attachments: [] })), // Ensure ID is string
+                boms: boms.map((b: any) => ({ ...b, id: b.id.toString() })),
+                ecos: ecos.map((e: any) => ({ ...e, id: e.id.toString() })),
+            }));
+        } catch (error) {
+            console.error("Failed to fetch data:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+
+    // Initial fetch if token exists
+    useEffect(() => {
+        if (localStorage.getItem("token")) {
+            refreshData();
+        }
+    }, [refreshData]);
+
+    const addProduct = async (product: Product) => {
+        try {
+            const formData = new FormData();
+
+            // Send product data as a JSON string field named 'product'
+            formData.append("product", JSON.stringify({
+                name: product.name,
+                salePrice: Number(product.salePrice),
+                costPrice: Number(product.costPrice)
+            }));
+
+            // Attach file if exists
+            if (product.attachments && product.attachments.length > 0) {
+                formData.append("file", product.attachments[0]);
+            }
+
+            const newProduct = await api.products.create(formData);
+
+            setData(prev => ({
+                ...prev,
+                products: [{ ...newProduct, id: newProduct.id.toString(), attachments: [] }, ...prev.products]
+            }));
+        } catch (err) {
+            console.error(err);
+            // Optimistically add or show error? For now just log
+        }
     };
 
-    const updateProduct = (product: Product) => {
-        setData(prev => ({
-            ...prev,
-            products: prev.products.map(p => p.id === product.id ? product : p)
-        }));
+    const updateProduct = async (product: Product) => {
+        try {
+            await api.products.update(product.id, product);
+            setData(prev => ({
+                ...prev,
+                products: prev.products.map(p => p.id === product.id ? product : p)
+            }));
+        } catch (err) {
+            console.error("Failed to update product:", err);
+        }
     };
 
-    const addBoM = (bom: BoM) => {
-        setData(prev => ({
-            ...prev,
-            boms: [bom, ...prev.boms]
-        }));
+    const addBoM = async (bom: BoM) => {
+        try {
+            const newBoM = await api.boms.create(bom);
+            setData(prev => ({
+                ...prev,
+                boms: [newBoM, ...prev.boms]
+            }));
+        } catch (err) {
+            console.error("Failed to create BoM:", err);
+        }
     };
 
-    const updateBoM = (bom: BoM) => {
-        setData(prev => ({
-            ...prev,
-            boms: prev.boms.map(b => b.id === bom.id ? bom : b)
-        }));
+    const updateBoM = async (bom: BoM) => {
+        try {
+            await api.boms.update(bom.id, bom);
+            setData(prev => ({
+                ...prev,
+                boms: prev.boms.map(b => b.id === bom.id ? bom : b)
+            }));
+        } catch (err) {
+            console.error("Failed to update BoM:", err);
+        }
     };
 
-    const addECO = (eco: ECO) => {
-        setData(prev => ({
-            ...prev,
-            ecos: [eco, ...prev.ecos]
-        }));
+    const addECO = async (eco: ECO) => {
+        try {
+            const newEco = await api.ecos.create({
+                title: eco.title,
+                ecoType: eco.type.toUpperCase(), // Backend expects UPPERCASE
+                product: eco.product,
+                // Add other necessary fields
+            });
+            setData(prev => ({
+                ...prev,
+                ecos: [newEco, ...prev.ecos] // Ideally use returned data
+            }));
+        } catch (err) {
+            console.error(err);
+        }
     };
 
-    const updateECO = (eco: ECO) => {
-        setData(prev => ({
-            ...prev,
-            ecos: prev.ecos.map(e => e.id === eco.id ? eco : e)
-        }));
+    const updateECO = async (eco: ECO) => {
+        try {
+            // General update
+            await api.ecos.update(eco.id, eco);
+            setData(prev => ({
+                ...prev,
+                ecos: prev.ecos.map(e => e.id === eco.id ? eco : e)
+            }));
+        } catch (err) {
+            console.error("Failed to update ECO:", err);
+        }
     };
 
-    const addStage = (stage: string) => {
-        setData(prev => ({
-            ...prev,
-            stages: [...prev.stages, stage]
-        }));
+    const approveECO = async (id: string) => {
+        try {
+            await api.ecos.approve(id);
+            setData(prev => ({
+                ...prev,
+                ecos: prev.ecos.map(e => e.id === id ? { ...e, status: "Approved" } : e)
+            }));
+        } catch (err) {
+            console.error("Failed to approve ECO:", err);
+        }
     };
 
-    const removeStage = (stage: string) => {
-        setData(prev => ({
-            ...prev,
-            stages: prev.stages.filter(s => s !== stage)
-        }));
+    const rejectECO = async (id: string) => {
+        try {
+            await api.ecos.reject(id);
+            setData(prev => ({
+                ...prev,
+                ecos: prev.ecos.map(e => e.id === id ? { ...e, status: "Rejected" } : e)
+            }));
+        } catch (err) {
+            console.error("Failed to reject ECO:", err);
+        }
+    };
+
+    const addStage = async (stage: string) => {
+        try {
+            const newStage = await api.stages.create({ name: stage, order: data.stages.length });
+            setData(prev => ({
+                ...prev,
+                stages: [...prev.stages, newStage.name]
+            }));
+        } catch (err) {
+            console.error("Failed to add stage:", err);
+        }
+    };
+
+    const removeStage = async (stage: string) => {
+        try {
+            // We need ID to delete, but currently tracking by name string in local state.
+            // Assumption: stage name is unique or we can find it.
+            // Real fix: Change data.stages to object array with IDs.
+            // For now, let's just log warning or try to find ID if possible, or mock locally until Stage interface is upgraded
+            console.warn("Remove stage via API requires ID. Implementing local-only for now due to type mismatch.");
+
+            setData(prev => ({
+                ...prev,
+                stages: prev.stages.filter(s => s !== stage)
+            }));
+        } catch (err) {
+            console.error(err);
+        }
     };
 
     return (
         <AppContext.Provider value={{
             data,
+            isLoading,
+            refreshData,
             addProduct,
             updateProduct,
             addBoM,
             updateBoM,
             addECO,
             updateECO,
+            approveECO,
+            rejectECO,
             addStage,
             removeStage
         }}>

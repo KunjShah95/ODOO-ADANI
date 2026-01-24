@@ -10,7 +10,13 @@ interface CreateECOProps {
     onSave: (eco: any) => void;
 }
 
+import { useAppData } from "@/context/AppDataContext";
+
 const CreateECO = ({ role, onClose, onSave }: CreateECOProps) => {
+    const { data } = useAppData();
+    const products = data.products;
+    const boms = data.boms;
+
     const [ecoType, setEcoType] = useState<"Product" | "BoM">("Product");
     const [formData, setFormData] = useState({
         title: "",
@@ -94,8 +100,8 @@ const CreateECO = ({ role, onClose, onSave }: CreateECOProps) => {
                             <motion.button
                                 onClick={() => setEcoType("Product")}
                                 className={`p-4 rounded-xl border-2 transition-all ${ecoType === "Product"
-                                        ? "border-purple-500 bg-purple-500/20"
-                                        : "border-[#2D3561] bg-[#232A4A] hover:border-purple-500/50"
+                                    ? "border-purple-500 bg-purple-500/20"
+                                    : "border-[#2D3561] bg-[#232A4A] hover:border-purple-500/50"
                                     }`}
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
@@ -108,8 +114,8 @@ const CreateECO = ({ role, onClose, onSave }: CreateECOProps) => {
                             <motion.button
                                 onClick={() => setEcoType("BoM")}
                                 className={`p-4 rounded-xl border-2 transition-all ${ecoType === "BoM"
-                                        ? "border-orange-500 bg-orange-500/20"
-                                        : "border-[#2D3561] bg-[#232A4A] hover:border-orange-500/50"
+                                    ? "border-orange-500 bg-orange-500/20"
+                                    : "border-[#2D3561] bg-[#232A4A] hover:border-orange-500/50"
                                     }`}
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
@@ -143,10 +149,11 @@ const CreateECO = ({ role, onClose, onSave }: CreateECOProps) => {
                             className="w-full px-4 py-3 bg-[#232A4A] border border-[#2D3561] rounded-xl text-white focus:border-blue-500 focus:outline-none transition-colors"
                         >
                             <option value="">Select a product</option>
-                            <option value="Laptop 17">Laptop 17 (v2.3)</option>
-                            <option value="Desktop PC">Desktop PC (v1.5)</option>
-                            <option value="Tablet 10">Tablet 10 (v3.1)</option>
-                            <option value="Monitor 24">Monitor 24 (v1.2)</option>
+                            {products.map(p => (
+                                <option key={p.id} value={p.name}>
+                                    {p.name} (v{p.version})
+                                </option>
+                            ))}
                         </select>
                     </div>
 
@@ -160,9 +167,11 @@ const CreateECO = ({ role, onClose, onSave }: CreateECOProps) => {
                                 className="w-full px-4 py-3 bg-[#232A4A] border border-[#2D3561] rounded-xl text-white focus:border-blue-500 focus:outline-none transition-colors"
                             >
                                 <option value="">Select BoM</option>
-                                <option value="Laptop 17 - BoM v2.3">Laptop 17 - BoM v2.3</option>
-                                <option value="Desktop PC - BoM v1.5">Desktop PC - BoM v1.5</option>
-                                <option value="Tablet 10 - BoM v3.1">Tablet 10 - BoM v3.1</option>
+                                {boms.map(b => (
+                                    <option key={b.id} value={b.reference}>
+                                        {b.linkedProduct} - {b.reference}
+                                    </option>
+                                ))}
                             </select>
                         </div>
                     )}

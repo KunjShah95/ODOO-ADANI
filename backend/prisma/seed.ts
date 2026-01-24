@@ -10,13 +10,13 @@ async function main() {
   if (process.env.NODE_ENV !== 'production') {
     console.log('🗑️  Clearing existing data...');
     await prisma.auditLog.deleteMany({});
-    await prisma.ecoApproval.deleteMany({});
-    await prisma.eco.deleteMany({});
+    await prisma.eCOApproval.deleteMany({});
+    await prisma.eCO.deleteMany({});
     await prisma.approvalRule.deleteMany({});
     await prisma.stageConfig.deleteMany({});
-    await prisma.bomOperation.deleteMany({});
-    await prisma.bomComponent.deleteMany({});
-    await prisma.bom.deleteMany({});
+    await prisma.bOMOperation.deleteMany({});
+    await prisma.bOMComponent.deleteMany({});
+    await prisma.bOM.deleteMany({});
     await prisma.productVersion.deleteMany({});
     await prisma.product.deleteMany({});
     await prisma.user.deleteMany({});
@@ -274,7 +274,7 @@ async function main() {
     // SEED SAMPLE ECO
   console.log('\n📝 Creating sample ECO...');
 
-  const eco1 = await prisma.eco.create({
+  const eco1 = await prisma.eCO.create({
     data: {
       title: 'Update Solar Panel pricing for Q2 2026',
       description:

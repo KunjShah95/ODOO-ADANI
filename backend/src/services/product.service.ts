@@ -35,7 +35,75 @@ export class ProductService {
       },
     });
 
+    // Audit Log
+    await prisma.auditLog.create({
+      data: {
+        entityType: "PRODUCT",
+        entityId: product.id,
+        action: "CREATE",
+        changedBy: userId,
+        newValue: product,
+      },
+    });
+
     return product;
+  }
+
+  // ... listProducts, getProductById, getActiveProducts unchanged ...
+
+  async updateProduct(productId: string, data: UpdateProduct, userId: string) {
+    // Added userId param
+    const oldProduct = await this.getProductById(productId);
+
+    const updatedProduct = await prisma.product.update({
+      where: { id: productId },
+      data: {
+        ...(data.name && { name: data.name }),
+        ...(data.status && { status: data.status }),
+      },
+      include: { versions: true },
+    });
+
+    // Audit Log
+    await prisma.auditLog.create({
+      data: {
+        entityType: "PRODUCT",
+        entityId: productId,
+        action: "UPDATE",
+        changedBy: userId,
+        oldValue: oldProduct,
+        newValue: updatedProduct,
+      },
+    });
+
+    return updatedProduct;
+  }
+
+  async deleteProduct(productId: string, userId: string) {
+    // Added userId param
+    const oldProduct = await this.getProductById(productId);
+
+    const result = await prisma.product.update({
+      where: { id: productId },
+      data: { status: "ARCHIVED" },
+    });
+
+    // Audit Log
+    await prisma.auditLog.create({
+      data: {
+        entityType: "PRODUCT",
+        entityId: productId,
+        action: "ARCHIVE",
+        changedBy: userId,
+        oldValue: oldProduct,
+        newValue: { status: "ARCHIVED" },
+      },
+    });
+
+    return {
+      message: "Product archived successfully",
+      productId: result.id,
+    };
   }
 
   async listProducts() {
@@ -64,7 +132,6 @@ export class ProductService {
             operations: true,
           },
         },
-        attachments: true,
         ecos: {
           include: { approvals: true, user: true },
         },
@@ -89,37 +156,6 @@ export class ProductService {
         },
       },
     });
-  }
-
-  async updateProduct(productId: string, data: UpdateProduct) {
-    // Verify product exists
-    await this.getProductById(productId);
-
-    const updatedProduct = await prisma.product.update({
-      where: { id: productId },
-      data: {
-        ...(data.name && { name: data.name }),
-        ...(data.status && { status: data.status }),
-      },
-      include: { versions: true },
-    });
-
-    return updatedProduct;
-  }
-
-  async deleteProduct(productId: string) {
-    // Verify product exists and archive instead of deleting
-    await this.getProductById(productId);
-
-    const result = await prisma.product.update({
-      where: { id: productId },
-      data: { status: "ARCHIVED" },
-    });
-
-    return {
-      message: "Product archived successfully",
-      productId: result.id,
-    };
   }
 
   async getProductVersions(productId: string) {

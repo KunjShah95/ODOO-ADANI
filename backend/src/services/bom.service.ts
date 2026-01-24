@@ -38,6 +38,17 @@ export class BOMService {
       },
     });
 
+    // Audit Log
+    await prisma.auditLog.create({
+      data: {
+        entityType: "BOM",
+        entityId: bom.id,
+        action: "CREATE",
+        changedBy: userId,
+        newValue: bom,
+      },
+    });
+
     return bom;
   }
 
@@ -81,8 +92,8 @@ export class BOMService {
     });
   }
 
-  async updateBOM(bomId: string, data: UpdateBOM) {
-    const bom = await this.getBOMById(bomId);
+  async updateBOM(bomId: string, data: UpdateBOM, userId: string) {
+    const originalBoM = await this.getBOMById(bomId);
 
     // Update components if provided
     if (data.components) {
@@ -118,36 +129,50 @@ export class BOMService {
       }
     }
 
-    return await this.getBOMById(bomId);
+    const updatedBoM = await this.getBOMById(bomId);
+
+    // Audit Log
+    await prisma.auditLog.create({
+      data: {
+        entityType: "BOM",
+        entityId: bomId,
+        action: "UPDATE",
+        changedBy: userId,
+        oldValue: originalBoM,
+        newValue: updatedBoM,
+      },
+    });
+
+    return updatedBoM;
   }
 
   async deleteBOM(bomId: string) {
-    const bom = await this.getBOMById(bomId);
+  const bom = await this.getBOMById(bomId);
 
-    await prisma.bOM.update({
-      where: { id: bomId },
-      data: { status: "ARCHIVED" },
-    });
+  await prisma.bOM.update({
+    where: { id: bomId },
+    data: { status: "ARCHIVED" },
+  });
 
-    return { message: "BOM archived successfully" };
-  }
+  return { message: "BOM archived successfully" };
+}
 
   async getBOMComponents(bomId: string) {
-    const bom = await this.getBOMById(bomId);
+  const bom = await this.getBOMById(bomId);
 
-    return await prisma.bOMComponent.findMany({
-      where: { bomId },
-      include: { componentProduct: true },
-    });
-  }
+  return await prisma.bOMComponent.findMany({
+    where: { bomId },
+    include: { componentProduct: true },
+  });
+}
 
   async getBOMOperations(bomId: string) {
-    await this.getBOMById(bomId);
+  await this.getBOMById(bomId);
 
-    return await prisma.bOMOperation.findMany({
-      where: { bomId },
-    });
-  }
+  return await prisma.bOMOperation.findMany({
+    where: { bomId },
+  });
+}
 }
 
 export const bomService = new BOMService();

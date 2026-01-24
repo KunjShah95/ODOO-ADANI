@@ -24,6 +24,38 @@ export class AuthService {
       { expiresIn: "7d" }
     );
   }
+
+  async signup(username: string, email: string, password: string) {
+    const existingUser = await prisma.user.findUnique({ where: { email } });
+    if (existingUser) {
+      throw Errors.EmailAlreadyExists; // Ensure this error exists or use a generic one
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const user = await prisma.user.create({
+        data: {
+            email,
+            passwordHash,
+            name: username,
+            role: "ENGINEER", // Default role
+        }
+    });
+
+    const token = this.generateAccessToken({ id: user.id, email: user.email, role: user.role });
+    const refreshToken = this.generateRefreshToken({ id: user.id, email: user.email, role: user.role });
+    
+     return {
+      token,
+      refreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+      },
+    };
+  }
+
   async login(email: string, password: string) {
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {

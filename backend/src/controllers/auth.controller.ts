@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { authService } from "../services/auth.service.js";
-import { LoginSchema, RefreshTokenSchema } from "../types/auth.types.js";
+import { LoginSchema, RefreshTokenSchema, SignupSchema } from "../types/auth.types.js";
 import { formatZodError } from "../utils/format-zod-error.js";
 import { HTTP_STATUS } from "../errors/http-status.js";
 import jwt from "jsonwebtoken";
@@ -25,6 +25,26 @@ export class AuthController {
     res.json(result);
   }
 
+
+
+  async signup(req: Request, res: Response) {
+    const validation = SignupSchema.safeParse(req.body);
+
+    if (!validation.success) {
+      return res
+        .status(HTTP_STATUS.BAD_REQUEST)
+        .json({ errors: formatZodError(validation.error) });
+    }
+
+    const result = await authService.signup(
+      validation.data.username,
+      validation.data.email,
+      validation.data.password
+    );
+
+    res.status(HTTP_STATUS.CREATED).json(result);
+  }
+
   async getMe(req: Request, res: Response) {
     const user = await authService.getMe(req.userId!);
     res.json(user);
@@ -33,7 +53,7 @@ export class AuthController {
   async refresh(req: Request, res: Response) {
     // Validate request body if token is provided there
     const bodyValidation = RefreshTokenSchema.safeParse(req.body);
-    
+
     // Token can be in Authorization header or request body
     const tokenFromHeader = req.headers.authorization?.split(" ")[1];
     const tokenFromBody = bodyValidation.success ? bodyValidation.data.token : undefined;

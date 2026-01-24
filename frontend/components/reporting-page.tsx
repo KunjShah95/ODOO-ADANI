@@ -8,12 +8,11 @@ interface ReportingPageProps {
     role: "engineer" | "approver" | "operations" | "admin";
 }
 
+import { useAppData } from "@/context/AppDataContext";
+
 const ReportingPage = ({ role }: ReportingPageProps) => {
-    const [ecos] = useState([
-        { id: "XYZ", title: "Change screw type", type: "Bill of Materials", product: "Iphone 17" },
-        { id: "ABC", title: "Update processor spec", type: "Product", product: "Desktop PC" },
-        { id: "DEF", title: "Modify assembly process", type: "Bill of Materials", product: "Tablet 10" },
-    ]);
+    const { data } = useAppData();
+    const ecos = data.ecos;
 
     const handleExport = () => {
         alert("Exporting ECO Report to Excel...");

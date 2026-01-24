@@ -48,7 +48,8 @@ export class BOMController {
 
     const bom = await bomService.updateBOM(
       Array.isArray(req.params.id) ? req.params.id[0] : req.params.id,
-      validation.data
+      validation.data,
+      req.userId!
     );
     res.json(bom);
   }

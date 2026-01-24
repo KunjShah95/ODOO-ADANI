@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import fs from "fs";
 import { productService } from "../services/product.service.js";
 import {
   CreateProductSchema,
@@ -9,9 +10,24 @@ import { HTTP_STATUS } from "../errors/http-status.js";
 
 export class ProductController {
   async createProduct(req: Request, res: Response) {
-    const validation = CreateProductSchema.safeParse(req.body);
+    // Determine source of data (JSON body or FormData fields)
+    const file = (req as any).file;
+    const rawData = file ? JSON.parse(req.body.data || '{}') : req.body;
+
+    let productData = req.body;
+    if (file) {
+      if (req.body.product) {
+        productData = JSON.parse(req.body.product);
+      }
+    }
+
+    const validation = CreateProductSchema.safeParse(productData);
 
     if (!validation.success) {
+      if (file) {
+        // Cleanup uploaded file if validation fails
+        fs.unlinkSync(file.path);
+      }
       return res
         .status(HTTP_STATUS.BAD_REQUEST)
         .json({ errors: formatZodError(validation.error) });
@@ -50,13 +66,14 @@ export class ProductController {
 
     const product = await productService.updateProduct(
       req.params.id as string,
-      validation.data
+      validation.data,
+      req.userId!
     );
     res.json(product);
   }
 
   async deleteProduct(req: Request, res: Response) {
-    const result = await productService.deleteProduct(req.params.id as string);
+    const result = await productService.deleteProduct(req.params.id as string, req.userId!);
     res.json(result);
   }
 

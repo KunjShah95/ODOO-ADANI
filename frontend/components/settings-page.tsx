@@ -8,8 +8,12 @@ interface SettingsPageProps {
     role: "engineer" | "approver" | "operations" | "admin";
 }
 
+import { useAppData } from "@/context/AppDataContext";
+
 const SettingsPage = ({ role }: SettingsPageProps) => {
-    const [stages, setStages] = useState(["New", "Done"]);
+    const { data, addStage, removeStage } = useAppData();
+    const stages = data.stages;
+
     const [newStageName, setNewStageName] = useState("");
     const [selectedUser, setSelectedUser] = useState("");
     const [approvalCategory, setApprovalCategory] = useState("");
@@ -34,7 +38,7 @@ const SettingsPage = ({ role }: SettingsPageProps) => {
 
     const handleAddStage = () => {
         if (newStageName.trim()) {
-            setStages([...stages, newStageName]);
+            addStage(newStageName);
             setNewStageName("");
             alert(`New stage "${newStageName}" added!`);
         }
@@ -42,7 +46,7 @@ const SettingsPage = ({ role }: SettingsPageProps) => {
 
     const handleRemoveStage = (index: number) => {
         const stageName = stages[index];
-        setStages(stages.filter((_, i) => i !== index));
+        removeStage(stageName);
         alert(`Stage "${stageName}" removed!`);
     };
 

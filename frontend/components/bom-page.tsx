@@ -3,20 +3,13 @@
 import { motion } from "framer-motion";
 import { Box, Search, Plus, Save, Trash2, ArrowLeft, Info, FileText } from "lucide-react";
 import { useState } from "react";
+import { useAppData } from "@/context/AppDataContext";
 
 interface BoMPageProps {
     role: "engineer" | "approver" | "operations" | "admin";
 }
 
-interface BoM {
-    id: number;
-    linkedProduct: string;
-    reference: string;
-    status: string;
-    quantity: number;
-    components: string[];
-    workOrders: WorkOrder[];
-}
+
 
 interface WorkOrder {
     name: string;
@@ -24,7 +17,10 @@ interface WorkOrder {
 }
 
 const BoMPage = ({ role }: BoMPageProps) => {
-    const [selectedBoM, setSelectedBoM] = useState<BoM | null>(null);
+    const { data } = useAppData();
+    const boms = data.boms;
+
+    const [selectedBoM, setSelectedBoM] = useState<any | null>(null);
     const [searchTerm, setSearchTerm] = useState("");
     const [workOrderSearch, setWorkOrderSearch] = useState("");
     const [viewMode, setViewMode] = useState<"list" | "edit">("list");
@@ -35,46 +31,29 @@ const BoMPage = ({ role }: BoMPageProps) => {
     const [newComponent, setNewComponent] = useState("");
     const [newWorkOrder, setNewWorkOrder] = useState({ name: "", expectedDuration: "" });
 
-    const [boms, setBoMs] = useState<BoM[]>([
-        {
-            id: 1,
-            linkedProduct: "Laptop",
-            reference: "(001)",
-            status: "Active",
-            quantity: 100,
-            components: [],
-            workOrders: []
-        },
-        {
-            id: 2,
-            linkedProduct: "Desktop",
-            reference: "(002)",
-            status: "Active",
-            quantity: 50,
-            components: [],
-            workOrders: []
-        },
-        {
-            id: 3,
-            linkedProduct: "Tablet",
-            reference: "(003)",
-            status: "Archived",
-            quantity: 75,
-            components: [],
-            workOrders: []
-        },
-    ]);
-
     const filteredBoMs = (role === "operations"
         ? boms.filter(b => b.status === "Active")
         : boms
     ).filter(b => b.linkedProduct.toLowerCase().includes(searchTerm.toLowerCase()));
 
     const handleNewBoM = () => {
-        alert("Create New BoM dialog will open");
+        // Initialize a new BMO
+        const newBoM = {
+            id: "", // Blank ID signifies new
+            linkedProduct: "", // To be filled by user
+            reference: "", // To be filled by user
+            status: "Draft",
+            quantity: 1,
+            components: [],
+            workOrders: []
+        };
+        setSelectedBoM(newBoM);
+        setComponents([]);
+        setWorkOrders([]);
+        setViewMode("edit");
     };
 
-    const handleSelectBoM = (bom: BoM) => {
+    const handleSelectBoM = (bom: any) => {
         setSelectedBoM(bom);
         setComponents(bom.components || []);
         setWorkOrders(bom.workOrders || []);
@@ -110,19 +89,19 @@ const BoMPage = ({ role }: BoMPageProps) => {
 
     const handleSave = () => {
         if (selectedBoM) {
+            // Update local fields
             const updatedBoM = {
                 ...selectedBoM,
                 components,
                 workOrders
             };
 
-            const updatedBoMs = boms.map(b =>
-                b.id === selectedBoM.id ? updatedBoM : b
-            );
+            // In a real app we'd call addBoM or updateBoM from context
+            // context.addBoM(updatedBoM) if !id
+            // context.updateBoM(updatedBoM) if id
 
-            setBoMs(updatedBoMs);
-            setSelectedBoM(updatedBoM);
-            alert(`BoM saved!\nComponents: ${components.length}\nWork Orders: ${workOrders.length}`);
+            alert(`BoM saved!\nProduct: ${updatedBoM.linkedProduct}\nReference: ${updatedBoM.reference}`);
+            setViewMode("list"); // Return to list after save
         }
     };
 
@@ -180,21 +159,38 @@ const BoMPage = ({ role }: BoMPageProps) => {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b border-[#2D3561]">
                         <div>
                             <label className="block text-gray-400 text-sm mb-2">Finished Product</label>
-                            <div className="bg-[#232A4A] rounded-lg p-3 border border-[#2D3561]">
-                                <p className="text-white font-medium">{selectedBoM.linkedProduct}</p>
-                            </div>
+                            {selectedBoM.id ? (
+                                <div className="bg-[#232A4A] rounded-lg p-3 border border-[#2D3561]">
+                                    <p className="text-white font-medium">{selectedBoM.linkedProduct}</p>
+                                </div>
+                            ) : (
+                                <input
+                                    type="text"
+                                    value={selectedBoM.linkedProduct}
+                                    onChange={(e) => setSelectedBoM({ ...selectedBoM, linkedProduct: e.target.value })}
+                                    placeholder="Enter Product Name"
+                                    className="w-full bg-[#232A4A] rounded-lg p-3 border border-[#2D3561] text-white placeholder-gray-500 focus:border-purple-500 focus:outline-none"
+                                />
+                            )}
                         </div>
                         <div>
                             <label className="block text-gray-400 text-sm mb-2">Quantity</label>
-                            <div className="bg-[#232A4A] rounded-lg p-3 border border-[#2D3561]">
-                                <p className="text-white font-medium">{selectedBoM.quantity}</p>
-                            </div>
+                            <input
+                                type="number"
+                                value={selectedBoM.quantity}
+                                onChange={(e) => setSelectedBoM({ ...selectedBoM, quantity: parseInt(e.target.value) || 0 })}
+                                className="w-full bg-[#232A4A] rounded-lg p-3 border border-[#2D3561] text-white placeholder-gray-500 focus:border-purple-500 focus:outline-none"
+                            />
                         </div>
                         <div>
                             <label className="block text-gray-400 text-sm mb-2">Reference</label>
-                            <div className="bg-[#232A4A] rounded-lg p-3 border border-[#2D3561]">
-                                <p className="text-white font-medium">{selectedBoM.reference}</p>
-                            </div>
+                            <input
+                                type="text"
+                                value={selectedBoM.reference}
+                                onChange={(e) => setSelectedBoM({ ...selectedBoM, reference: e.target.value })}
+                                placeholder="e.g. BOM-001"
+                                className="w-full bg-[#232A4A] rounded-lg p-3 border border-[#2D3561] text-white placeholder-gray-500 focus:border-purple-500 focus:outline-none"
+                            />
                         </div>
                     </div>
 

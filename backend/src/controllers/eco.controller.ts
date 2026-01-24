@@ -7,7 +7,7 @@ import {
 } from "../types/eco.types.js";
 import { formatZodError } from "../utils/format-zod-error.js";
 import { HTTP_STATUS } from "../errors/http-status.js";
-import type { EcoStage } from "@prisma/client";
+import type { ECOStage } from "@prisma/client";
 
 export class ECOController {
   async createECO(req: Request, res: Response) {
@@ -102,7 +102,7 @@ export class ECOController {
 
   async getECOsByStage(req: Request, res: Response) {
     const stageParam: string = typeof req.params.stage === 'string' ? req.params.stage : req.params.stage[0];
-    const stage = stageParam as EcoStage;
+    const stage = stageParam as ECOStage;
     const ecos = await ecoService.getECOsByStage(stage);
     res.json(ecos);
   }

@@ -274,8 +274,106 @@ export class ECOService {
   }
 
   private async activateVersion(eco: any) {
-    // Optional version activation logic
-    // Can be implemented based on your needs
+    if (eco.ecoType === "PRODUCT" && eco.product) {
+      // Get current max version number
+      const currentVersions = eco.product.versions;
+      const maxVersion = currentVersions.length > 0
+        ? Math.max(...currentVersions.map((v: any) => v.versionNumber))
+        : 0;
+
+      // Archive old versions (optional logic, usually we just add new active)
+      // await prisma.productVersion.updateMany({
+      //     where: { productId: eco.productId, status: "ACTIVE" },
+      //     data: { status: "ARCHIVED" }
+      // });
+
+      // Create new version
+      const changes = eco.changesData as any;
+      const lastVersion = currentVersions.find((v: any) => v.versionNumber === maxVersion);
+
+      await prisma.productVersion.create({
+        data: {
+          productId: eco.productId,
+          versionNumber: maxVersion + 1,
+          status: "ACTIVE",
+          salePrice: changes?.salePrice ?? lastVersion?.salePrice ?? 0,
+          costPrice: changes?.costPrice ?? lastVersion?.costPrice ?? 0,
+        }
+      });
+
+      // Update product master record
+      await prisma.product.update({
+        where: { id: eco.productId },
+        data: { status: "ACTIVE" } // Ensure product is active
+      });
+    } else if (eco.ecoType === "BOM" && eco.bom) {
+      if (eco.bom) {
+        // 1. Get current max BOM version
+        // Find existing BOMs for this product to determine new version string
+        // Assuming bomVersion is a string like "1.0", "2.0" or integer. 
+        // Based on Seed data, BOM status is ACTIVE.
+
+        // Let's create a new BOM record as the new version
+        // We clone the components and operations from the ECO's BOM (which contains the proposed changes)
+        // Actually, the ECO points to a 'bomId'. Is this the OLD BoM or the DRAFT BoM?
+        // If it's a DRAFT BoM created specifically for the ECO, we just Activate it.
+        // If it's an Existing BoM being modified, we should likely Clone -> Modify -> Activate.
+
+        // Given the current 'createECO' logic: it takes 'bomId'.
+        // And 'updateECO' updates 'changesData'.
+        // It seems 'changesData' holds the diff OR we might be editing a Draft BoM.
+
+        // SIMPLIFICATION for Hackathon:
+        // We assume the ECO *contains* the new BoM structure in 'changesData' if defined, 
+        // OR we just mark the current BOM as 'ACTIVE' if it was a DRAFT.
+
+        // Let's implement a CLONE strategy safely:
+        // 1. Find the original BOM
+        const originalBoM = eco.bom;
+
+        // 2. Archive original BOM
+        await prisma.bOM.update({
+          where: { id: originalBoM.id },
+          data: { status: "ARCHIVED" }
+        });
+
+        // 3. Create NEW BOM with incremented version
+        // Parse version "v1" -> 2, etc. Or just append ".1"
+        const newVersion = parseInt(originalBoM.bomVersion?.toString() || "0") + 1;
+
+        const newBoM = await prisma.bOM.create({
+          data: {
+            productId: originalBoM.productId,
+            bomVersion: newVersion,
+            status: "ACTIVE",
+            createdBy: eco.createdBy,
+            components: {
+              create: originalBoM.components.map((c: any) => ({
+                componentProductId: c.componentProductId,
+                quantity: c.quantity // Apply changes from changesData here if needed
+              }))
+            },
+            operations: {
+              create: originalBoM.operations.map((o: any) => ({
+                operationName: o.operationName,
+                timeMinutes: o.timeMinutes
+              }))
+            }
+          }
+        });
+
+        // Audit
+        await prisma.auditLog.create({
+          data: {
+            entityType: "BOM",
+            entityId: newBoM.id,
+            action: "ACTIVATE",
+            changedBy: eco.createdBy, // The approver actually, but eco.createdBy is the owner
+            newValue: newBoM
+          }
+        });
+      }
+    }
   }
 }
 

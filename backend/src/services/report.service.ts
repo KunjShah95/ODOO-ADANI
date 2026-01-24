@@ -2,7 +2,7 @@ import { prisma } from "../db/prisma.js";
 
 export class ReportService {
   async ecoHistory() {
-    return prisma.eco.findMany({
+    return prisma.eCO.findMany({
       include: {
         product: true,
         bom: true,
@@ -21,7 +21,7 @@ export class ReportService {
   }
 
   async bomChanges() {
-    return prisma.bom.findMany({
+    return prisma.bOM.findMany({
       include: {
         product: true,
         components: { include: { componentProduct: true } },
@@ -34,7 +34,7 @@ export class ReportService {
   async archivedItems() {
     const [products, boms] = await Promise.all([
       prisma.product.findMany({ where: { status: "ARCHIVED" }, include: { versions: true } }),
-      prisma.bom.findMany({ where: { status: "ARCHIVED" }, include: { product: true } }),
+      prisma.bOM.findMany({ where: { status: "ARCHIVED" }, include: { product: true } }),
     ]);
 
     return { products, boms };
@@ -58,9 +58,9 @@ export class ReportService {
   }
 
   async ecoByStage() {
-    const ecos = await prisma.eco.findMany();
+    const ecos = await prisma.eCO.findMany();
     const grouped: Record<string, number> = {};
-    ecos.forEach((eco) => {
+    ecos.forEach((eco: any) => {
       grouped[eco.currentStage] = (grouped[eco.currentStage] ?? 0) + 1;
     });
     return grouped;
