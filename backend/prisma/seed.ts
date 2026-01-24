@@ -1,4 +1,4 @@
-import { PrismaClient, UserRole, ECOStage } from '@prisma/client';
+import { PrismaClient} from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
@@ -14,9 +14,9 @@ async function main() {
     await prisma.eCO.deleteMany({});
     await prisma.approvalRule.deleteMany({});
     await prisma.stageConfig.deleteMany({});
-    await prisma.bOMOperation.deleteMany({});
-    await prisma.bOMComponent.deleteMany({});
-    await prisma.bOM.deleteMany({});
+    await prisma.BOMOperation.deleteMany({});
+    await prisma.BOMComponent.deleteMany({});
+    await prisma.BOM.deleteMany({});
     await prisma.productVersion.deleteMany({});
     await prisma.product.deleteMany({});
     await prisma.user.deleteMany({});
@@ -32,7 +32,7 @@ async function main() {
       email: 'engineer@ecoflow.local',
       name: 'Alice Engineer',
       passwordHash: hashedPasswordEngineer,
-      role: UserRole.ENGINEER,
+      role: 'ENGINEER',
     },
   });
 
@@ -42,7 +42,7 @@ async function main() {
       email: 'approver@ecoflow.local',
       name: 'Bob Approver',
       passwordHash: hashedPasswordApprover,
-      role: UserRole.APPROVER,
+      role: 'APPROVER',
     },
   });
 
@@ -52,7 +52,7 @@ async function main() {
       email: 'admin@ecoflow.local',
       name: 'Charlie Admin',
       passwordHash: hashedPasswordAdmin,
-      role: UserRole.ADMIN,
+      role: 'ADMIN',
     },
   });
 
@@ -62,7 +62,7 @@ async function main() {
       email: 'operations@ecoflow.local',
       name: 'Diana Operations',
       passwordHash: hashedPasswordOps,
-      role: UserRole.OPERATIONS,
+      role: 'OPERATIONS',
     },
   });
 
@@ -87,13 +87,13 @@ async function main() {
       stageName: 'APPROVAL_1',
       sequence: 2,
       approvalRequired: true,
-      approverRole: UserRole.APPROVER,
+      approverRole: 'APPROVER',
     },
     {
       stageName: 'APPROVAL_2',
       sequence: 3,
       approvalRequired: true,
-      approverRole: UserRole.APPROVER,
+      approverRole: 'APPROVER',
     },
     {
       stageName: 'DONE',
@@ -118,22 +118,22 @@ async function main() {
   const approvalRules = [
     {
       ecoType: 'PRODUCT' as const,
-      stage: ECOStage.APPROVAL_1,
+      stage: 'ECOStage.APPROVAL_1',
       mandatoryApprovers: 1,
     },
     {
       ecoType: 'PRODUCT' as const,
-      stage: ECOStage.APPROVAL_2,
+      stage: 'ECOStage.APPROVAL_2',
       mandatoryApprovers: 1,
     },
     {
       ecoType: 'BOM' as const,
-      stage: ECOStage.APPROVAL_1,
+      stage: 'ECOStage.APPROVAL_1',
       mandatoryApprovers: 1,
     },
     {
       ecoType: 'BOM' as const,
-      stage: ECOStage.APPROVAL_2,
+      stage: 'ECOStage.APPROVAL_2',
       mandatoryApprovers: 1,
     },
   ];
@@ -215,10 +215,10 @@ async function main() {
   console.log('\n🔧 Creating sample BOMs...');
 
   // @ts-ignore
-  const _bom1 = await prisma.bOM.create({
+  const _BOM1 = await prisma.BOM.create({
     data: {
       productId: product1.id,
-      bomVersion: 1,
+      BOMVersion: 1,
       status: 'ACTIVE',
       createdBy: engineer.id,
       components: {
@@ -245,10 +245,10 @@ async function main() {
   });
 
   // @ts-ignore
-  const _bom2 = await prisma.bOM.create({
+  const _BOM2 = await prisma.BOM.create({
     data: {
       productId: product2.id,
-      bomVersion: 1,
+      BOMVersion: 1,
       status: 'ACTIVE',
       createdBy: engineer.id,
       operations: {
@@ -276,7 +276,7 @@ async function main() {
         'Adjust sale price due to new supplier agreement and cost optimization',
       ecoType: 'PRODUCT',
       productId: product1.id,
-      currentStage: ECOStage.NEW,
+      currentStage: 'NEW',
       versionUpdate: true,
       changesData: {
         salePrice: 329.99,
