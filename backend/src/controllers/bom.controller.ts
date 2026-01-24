@@ -15,7 +15,7 @@ export class BOMController {
     }
 
     const bom = await bomService.createBOM(validation.data, req.userId!);
-    res.status(201).json(bom);
+    res.status(HTTP_STATUS.CREATED).json(bom);
   }
 
   async listBOMs(req: Request, res: Response) {
@@ -24,12 +24,16 @@ export class BOMController {
   }
 
   async getBOMById(req: Request, res: Response) {
-    const bom = await bomService.getBOMById(req.params.id);
+    const bom = await bomService.getBOMById(
+      Array.isArray(req.params.id) ? req.params.id[0] : req.params.id
+    );
     res.json(bom);
   }
 
   async getBOMsByProduct(req: Request, res: Response) {
-    const boms = await bomService.getBOMsByProduct(req.params.productId);
+    const boms = await bomService.getBOMsByProduct(
+      Array.isArray(req.params.productId) ? req.params.productId[0] : req.params.productId
+    );
     res.json(boms);
   }
 
@@ -42,22 +46,31 @@ export class BOMController {
         .json({ errors: formatZodError(validation.error) });
     }
 
-    const bom = await bomService.updateBOM(req.params.id, validation.data);
+    const bom = await bomService.updateBOM(
+      Array.isArray(req.params.id) ? req.params.id[0] : req.params.id,
+      validation.data
+    );
     res.json(bom);
   }
 
   async deleteBOM(req: Request, res: Response) {
-    const result = await bomService.deleteBOM(req.params.id);
+    const result = await bomService.deleteBOM(
+      Array.isArray(req.params.id) ? req.params.id[0] : req.params.id
+    );
     res.json(result);
   }
 
   async getBOMComponents(req: Request, res: Response) {
-    const components = await bomService.getBOMComponents(req.params.id);
+    const components = await bomService.getBOMComponents(
+      Array.isArray(req.params.id) ? req.params.id[0] : req.params.id
+    );
     res.json(components);
   }
 
   async getBOMOperations(req: Request, res: Response) {
-    const operations = await bomService.getBOMOperations(req.params.id);
+    const operations = await bomService.getBOMOperations(
+      Array.isArray(req.params.id) ? req.params.id[0] : req.params.id
+    );
     res.json(operations);
   }
 }

@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { LoginPage } from "@/components/login-page";
 import { RoleLoginForm } from "@/components/role-login-form";
-import { MainDashboard } from "@/components/main-dashboard";
-import { AppDataProvider } from "@/context/AppDataContext";
+import { RoleSignupForm } from "@/components/role-signup-form";
+import { SignupPage } from "@/components/signup-page";
+import { DashboardPage } from "@/components/dashboard-page";
 
 export default function Home() {
   const [currentPage, setCurrentPage] = useState<
-    "login" | "roleLogin" | "dashboard"
+    "login" | "roleLogin" | "dashboard" | "signup" | "roleSignup"
   >("login");
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const [userName, setUserName] = useState<string>("User");
@@ -19,14 +20,28 @@ export default function Home() {
     setCurrentPage("roleLogin");
   };
 
+  const handleRoleSelectSignup = (role: string) => {
+    setSelectedRole(role);
+    setCurrentPage("roleSignup");
+  };
+
   // Navigation handlers
   const handleBackToLogin = () => {
     setCurrentPage("login");
     setSelectedRole(null);
   };
 
+  const handleBackToSignup = () => {
+    setCurrentPage("signup");
+    setSelectedRole(null);
+  };
+
   const handleSwitchToSignup = () => {
-    console.log("Signup not implemented yet");
+    setCurrentPage("signup");
+  };
+
+  const handleSwitchToLogin = () => {
+    setCurrentPage("login");
   };
 
   const handleAuthSuccess = () => {
@@ -35,25 +50,32 @@ export default function Home() {
   };
 
   return (
-    <AppDataProvider>
-      <main>
-        {/* Login Flow */}
-        {currentPage === "login" && (
-          <LoginPage onRoleSelect={handleRoleSelectLogin} onSignupClick={handleSwitchToSignup} />
-        )}
+    <main>
+      {/* Login Flow */}
+      {currentPage === "login" && (
+        <LoginPage onRoleSelect={handleRoleSelectLogin} onSignupClick={handleSwitchToSignup} />
+      )}
 
-        {currentPage === "roleLogin" && selectedRole && (
-          <RoleLoginForm role={selectedRole} onBack={handleBackToLogin} onSuccess={handleAuthSuccess} />
-        )}
+      {/* Signup Flow */}
+      {currentPage === "signup" && (
+        <SignupPage onRoleSelect={handleRoleSelectSignup} onLoginClick={handleSwitchToLogin} />
+      )}
 
-        {/* Dashboard */}
-        {currentPage === "dashboard" && selectedRole && (
-          <MainDashboard
-            role={selectedRole as "engineer" | "approver" | "operations" | "admin"}
-            userName={userName}
-          />
-        )}
-      </main>
-    </AppDataProvider>
+      {currentPage === "roleLogin" && selectedRole && (
+        <RoleLoginForm role={selectedRole} onBack={handleBackToLogin} onSuccess={handleAuthSuccess} />
+      )}
+
+      {currentPage === "roleSignup" && selectedRole && (
+        <RoleSignupForm role={selectedRole} onBack={handleBackToSignup} onSuccess={handleAuthSuccess} />
+      )}
+
+      {/* Dashboard */}
+      {currentPage === "dashboard" && selectedRole && (
+        <DashboardPage
+          role={selectedRole as "engineer" | "approver" | "operations" | "admin"}
+          userName={userName}
+        />
+      )}
+    </main>
   );
 }

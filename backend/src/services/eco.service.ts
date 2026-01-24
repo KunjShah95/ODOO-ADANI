@@ -3,7 +3,7 @@ import { AppError } from "../errors/app-error.js";
 import { ErrorCode } from "../errors/error-codes.js";
 import { HTTP_STATUS } from "../errors/http-status.js";
 import { CreateECO, UpdateECO } from "../types/eco.types.js";
-import { ECOStage } from "@prisma/client";
+import { EcoStage } from "@prisma/client";
 
 export class ECOService {
   async createECO(data: CreateECO, userId: string) {
@@ -22,7 +22,7 @@ export class ECOService {
     }
 
     if (data.bomId) {
-      const bom = await prisma.bOM.findUnique({
+      const bom = await prisma.bom.findUnique({
         where: { id: data.bomId },
       });
       if (!bom) {
@@ -34,7 +34,7 @@ export class ECOService {
       }
     }
 
-    const eco = await prisma.eCO.create({
+    const eco = await prisma.eco.create({
       data: {
         title: data.title,
         description: data.description,
@@ -43,7 +43,7 @@ export class ECOService {
         bomId: data.bomId,
         versionUpdate: data.versionUpdate,
         changesData: data.changesData,
-        currentStage: ECOStage.NEW,
+        currentStage: EcoStage.NEW,
         createdBy: userId,
       },
       include: {
@@ -63,7 +63,7 @@ export class ECOService {
   }
 
   async listECOs() {
-    return await prisma.eCO.findMany({
+    return await prisma.eco.findMany({
       include: {
         product: true,
         bom: true,
@@ -75,7 +75,7 @@ export class ECOService {
   }
 
   async getECOById(ecoId: string) {
-    const eco = await prisma.eCO.findUnique({
+    const eco = await prisma.eco.findUnique({
       where: { id: ecoId },
       include: {
         product: { include: { versions: true } },
@@ -105,7 +105,7 @@ export class ECOService {
     const eco = await this.getECOById(ecoId);
 
     // Only allow updates if in NEW stage and created by user
-    if (eco.currentStage !== ECOStage.NEW) {
+    if (eco.currentStage !== EcoStage.NEW) {
       throw new AppError(
         "Can only update ECOs in NEW stage",
         HTTP_STATUS.BAD_REQUEST,
@@ -121,7 +121,7 @@ export class ECOService {
       );
     }
 
-    const updated = await prisma.eCO.update({
+    const updated = await prisma.eco.update({
       where: { id: ecoId },
       data: {
         title: data.title || eco.title,
@@ -163,7 +163,7 @@ export class ECOService {
     }
 
     // Create approval record
-    await prisma.eCOApproval.create({
+    await prisma.ecoApproval.create({
       data: {
         ecoId,
         approverId: userId,
@@ -174,7 +174,7 @@ export class ECOService {
     });
 
     // Update ECO stage
-    const updated = await prisma.eCO.update({
+    const updated = await prisma.eco.update({
       where: { id: ecoId },
       data: { currentStage: nextStage },
       include: {
@@ -186,7 +186,7 @@ export class ECOService {
     });
 
     // If final stage, activate version (optional enhancement)
-    if (nextStage === ECOStage.DONE) {
+    if (nextStage === EcoStage.DONE) {
       await this.activateVersion(updated);
     }
 
@@ -197,7 +197,7 @@ export class ECOService {
     const eco = await this.getECOById(ecoId);
 
     // Create rejection approval record
-    await prisma.eCOApproval.create({
+    await prisma.ecoApproval.create({
       data: {
         ecoId,
         approverId: userId,
@@ -208,9 +208,9 @@ export class ECOService {
     });
 
     // Reset to NEW stage
-    const updated = await prisma.eCO.update({
+    const updated = await prisma.eco.update({
       where: { id: ecoId },
-      data: { currentStage: ECOStage.NEW },
+      data: { currentStage: EcoStage.NEW },
       include: {
         product: true,
         bom: true,
@@ -225,7 +225,7 @@ export class ECOService {
   async getECOApprovalHistory(ecoId: string) {
     await this.getECOById(ecoId);
 
-    return await prisma.eCOApproval.findMany({
+    return await prisma.ecoApproval.findMany({
       where: { ecoId },
       include: { approver: true },
       orderBy: { createdAt: "asc" },
@@ -233,7 +233,7 @@ export class ECOService {
   }
 
   async getECOsByProduct(productId: string) {
-    return await prisma.eCO.findMany({
+    return await prisma.eco.findMany({
       where: { productId },
       include: {
         user: true,
@@ -243,8 +243,8 @@ export class ECOService {
     });
   }
 
-  async getECOsByStage(stage: ECOStage) {
-    return await prisma.eCO.findMany({
+  async getECOsByStage(stage: EcoStage) {
+    return await prisma.eco.findMany({
       where: { currentStage: stage },
       include: {
         product: true,
@@ -291,12 +291,12 @@ export class ECOService {
     return null;
   }
 
-  private getNextStage(currentStage: ECOStage): ECOStage | null {
+  private getNextStage(currentStage: EcoStage): EcoStage | null {
     const stageSequence = {
-      [ECOStage.NEW]: ECOStage.APPROVAL_1,
-      [ECOStage.APPROVAL_1]: ECOStage.APPROVAL_2,
-      [ECOStage.APPROVAL_2]: ECOStage.DONE,
-      [ECOStage.DONE]: null,
+      [EcoStage.NEW]: EcoStage.APPROVAL_1,
+      [EcoStage.APPROVAL_1]: EcoStage.APPROVAL_2,
+      [EcoStage.APPROVAL_2]: EcoStage.DONE,
+      [EcoStage.DONE]: null,
     };
 
     return stageSequence[currentStage];
