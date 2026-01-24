@@ -16,7 +16,12 @@ import stageRoutes from "../routes/stage.routes.js";
 
 export const app = express();
 
-app.use(cors());
+app.use(
+    cors({
+        origin: "http://localhost:3000",
+        credentials: true,
+    })
+);
 app.use(express.json({ limit: HTTP_CONFIG.jsonLimit }));
 
 // Health and diagnostic routes
