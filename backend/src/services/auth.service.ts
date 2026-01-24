@@ -53,39 +53,23 @@ export class AuthService {
 
   async refresh(refreshToken: string) {
     if (!refreshToken) {
-      throw new AppError(
-        "Missing refresh token",
-        HTTP_STATUS.BAD_REQUEST,
-        ErrorCode.VALIDATION_ERROR
-      );
+      throw Errors.MissingRefreshToken;
     }
 
     if (this.revokedRefreshTokens.has(refreshToken)) {
-      throw new AppError(
-        "Refresh token revoked",
-        HTTP_STATUS.UNAUTHORIZED,
-        ErrorCode.UNAUTHORIZED
-      );
+      throw Errors.RefreshTokenRevoked;
     }
 
     let payload: any;
     try {
       payload = jwt.verify(refreshToken, env.jwtSecret || "secret");
     } catch (err) {
-      throw new AppError(
-        "Invalid refresh token",
-        HTTP_STATUS.UNAUTHORIZED,
-        ErrorCode.UNAUTHORIZED
-      );
+      throw Errors.InvalidRefreshToken;
     }
 
     const user = await prisma.user.findUnique({ where: { id: payload.userId } });
     if (!user) {
-      throw new AppError(
-        "User not found",
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
-      );
+      throw Errors.UserNotFound;
     }
 
     const newAccessToken = this.generateAccessToken({ id: user.id, email: user.email, role: user.role });
@@ -146,12 +130,6 @@ export class AuthService {
         role: user.role,
       },
     };
-  }
-
-  async logout() {
-    // Since we're using stateless JWT tokens, logout is handled client-side
-    // by removing the token. This endpoint just confirms the logout request.
-    return { message: "Logged out successfully" };
   }
 }
 

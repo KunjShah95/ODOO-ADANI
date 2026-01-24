@@ -67,4 +67,7 @@ export const Errors = {
   ECOAlreadyInFinalStage: new ValidationError("ECO is already in final stage"),
   OneOrMoreStageIDsNotFound: new NotFoundError("One or more stage IDs not found"),
   DuplicateSequences: new ValidationError("Duplicate sequences provided"),
+  MissingRefreshToken: new ValidationError("Missing refresh token"),
+  RefreshTokenRevoked: new UnauthorizedError("Refresh token revoked"),
+  InvalidRefreshToken: new UnauthorizedError("Invalid refresh token"),
 } as const;
