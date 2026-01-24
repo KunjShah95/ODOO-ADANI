@@ -320,17 +320,6 @@ const BoMPage = ({ role }: BoMPageProps) => {
                         </div>
                     </div>
                 </motion.div>
-
-                {/* Status Info */}
-                <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
-                    <p className="text-green-300 font-semibold mb-1 flex items-center gap-2">
-                        <Info className="w-4 h-4" />
-                        BoM Status Information
-                    </p>
-                    <p className="text-green-400/80 text-sm">
-                        Status of BoM shows whether the BoM is active/archived based on ECOs applied. Status Field: Active/Archive
-                    </p>
-                </div>
             </div>
         );
     }
@@ -402,8 +391,8 @@ const BoMPage = ({ role }: BoMPageProps) => {
                                     <td className="py-4 px-6 text-gray-300">{bom.reference}</td>
                                     <td className="py-4 px-6">
                                         <span className={`px-3 py-1 rounded-lg text-xs font-semibold ${bom.status === "Active"
-                                                ? "bg-green-500/20 text-green-300 border border-green-500/30"
-                                                : "bg-gray-500/20 text-gray-400 border border-gray-500/30"
+                                            ? "bg-green-500/20 text-green-300 border border-green-500/30"
+                                            : "bg-gray-500/20 text-gray-400 border border-gray-500/30"
                                             }`}>
                                             {bom.status}
                                         </span>
@@ -414,17 +403,6 @@ const BoMPage = ({ role }: BoMPageProps) => {
                     </table>
                 </div>
             </motion.div>
-
-            {/* Info Note */}
-            <div className="bg-blue-500/10 border-2 border-dashed border-blue-500/30 rounded-xl p-4">
-                <p className="text-blue-300 font-semibold mb-1 flex items-center gap-2">
-                    <FileText className="w-4 h-4" />
-                    Note
-                </p>
-                <p className="text-blue-400/80 text-sm">
-                    By default land on List View. Click any BoM to edit it. Allow user to search work order based on Finished Product.
-                </p>
-            </div>
         </div>
     );
 };

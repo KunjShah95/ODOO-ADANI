@@ -159,14 +159,6 @@ const SettingsPage = ({ role }: SettingsPageProps) => {
                     </div>
                 </div>
 
-                {/* Info Box */}
-                <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 mb-6">
-                    <ul className="text-blue-300 text-sm space-y-1">
-                        <li>• <strong>Required:</strong> Approval of that user is required to move ECO to next stage or mark it as done</li>
-                        <li>• <strong>Optional:</strong> Approval is option to move ECO to next stage or mark it as done</li>
-                    </ul>
-                </div>
-
                 {/* Save Button */}
                 <div className="flex justify-end">
                     <motion.button

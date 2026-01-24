@@ -203,7 +203,7 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
                     <div className="overflow-x-auto">
                         <table className="w-full">
                             <thead>
-                                <tr className="border-b border-[#2D3561] bg-[#232A4A]">
+                                <tr className="border-b border-[#2D3561] bg-[#141829]">
                                     <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">ECO ID</th>
                                     <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Title</th>
                                     <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Type</th>
@@ -227,35 +227,35 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
                                             initial={{ opacity: 0, x: -20 }}
                                             animate={{ opacity: 1, x: 0 }}
                                             transition={{ delay: index * 0.05 }}
-                                            className="border-b border-[#2D3561] hover:bg-[#232A4A] transition-colors"
+                                            className="border-b border-[#2D3561] hover:bg-[#1E2442] transition-colors"
                                         >
                                             <td className="py-4 px-6">
-                                                <span className="text-blue-400 font-bold font-mono">{eco.id}</span>
+                                                <span className="text-blue-400 font-bold font-mono hover:text-blue-300 hover:underline cursor-pointer transition-all">{eco.id}</span>
                                             </td>
                                             <td className="py-4 px-6 text-white font-semibold">{eco.title}</td>
                                             <td className="py-4 px-6">
-                                                <span className={`px-3 py-1 rounded-lg text-xs font-semibold ${eco.type === "Product" ? "bg-purple-500/20 text-purple-300" : "bg-orange-500/20 text-orange-300"
+                                                <span className={`px-3 py-1.5 rounded-md text-xs font-bold ${eco.type === "Product" ? "bg-purple-500/20 text-purple-300" : "bg-orange-500/20 text-orange-400"
                                                     }`}>
                                                     {eco.type === "BoM" ? "Bill of Materials" : eco.type}
                                                 </span>
                                             </td>
                                             <td className="py-4 px-6 text-gray-300">{eco.product}</td>
                                             <td className="py-4 px-6">
-                                                <span className={`px-3 py-1 rounded-lg text-xs font-semibold ${eco.status === "Approved" ? "bg-green-500/20 text-green-300" :
-                                                        eco.status === "Pending" ? "bg-yellow-500/20 text-yellow-300" :
-                                                            eco.status === "Draft" ? "bg-gray-500/20 text-gray-400" :
-                                                                "bg-red-500/20 text-red-300"
+                                                <span className={`px-3 py-1.5 rounded-md text-xs font-bold ${eco.status === "Approved" ? "bg-green-500/20 text-green-400" :
+                                                    eco.status === "Pending" ? "bg-yellow-500/20 text-yellow-400" :
+                                                        eco.status === "Draft" ? "bg-gray-600/20 text-gray-400" :
+                                                            "bg-red-500/20 text-red-400"
                                                     }`}>
                                                     {eco.status}
                                                 </span>
                                             </td>
-                                            <td className="py-4 px-6 text-gray-400">{eco.date}</td>
+                                            <td className="py-4 px-6 text-gray-500 font-mono text-sm">{eco.date}</td>
                                             {canApprove && (
                                                 <td className="py-4 px-6">
                                                     <div className="flex items-center gap-2">
                                                         <motion.button
                                                             onClick={() => handleApprove(eco.id)}
-                                                            className="px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-300 rounded-lg text-sm font-semibold flex items-center gap-1"
+                                                            className="px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-sm font-semibold flex items-center gap-1 transition-all"
                                                             whileHover={{ scale: 1.05 }}
                                                             whileTap={{ scale: 0.95 }}
                                                         >
@@ -264,7 +264,7 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
                                                         </motion.button>
                                                         <motion.button
                                                             onClick={() => handleReject(eco.id)}
-                                                            className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg text-sm font-semibold flex items-center gap-1"
+                                                            className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg text-sm font-semibold flex items-center gap-1 transition-all"
                                                             whileHover={{ scale: 1.05 }}
                                                             whileTap={{ scale: 0.95 }}
                                                         >

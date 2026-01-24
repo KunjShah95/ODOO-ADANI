@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { TrendingUp, Clock, CheckCircle, AlertCircle, Settings2, Package2, FileText, ChevronRight } from "lucide-react";
 import { useAppData } from "@/context/AppDataContext";
 
@@ -20,6 +19,52 @@ interface StatCard {
 
 export const DashboardPage = ({ role, userName, onNavigate }: DashboardPageProps) => {
     const { data } = useAppData();
+
+    // CSS Animations embedded in component
+    const styles = `
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInScale {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes slideInLeft {
+            0% { opacity: 0; transform: translateX(-20px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+        .animate-fade-in-up { animation: fadeInUp 0.5s ease-in-out forwards; }
+        .animate-fade-in-up-delay-1 { animation: fadeInUp 0.5s ease-in-out 0.1s forwards; opacity: 0; }
+        .animate-fade-in-up-delay-2 { animation: fadeInUp 0.5s ease-in-out 0.2s forwards; opacity: 0; }
+        .animate-fade-in-up-delay-3 { animation: fadeInUp 0.5s ease-in-out 0.3s forwards; opacity: 0; }
+        .animate-fade-in-up-delay-4 { animation: fadeInUp 0.5s ease-in-out 0.4s forwards; opacity: 0; }
+        .animate-fade-in-up-delay-5 { animation: fadeInUp 0.5s ease-in-out 0.5s forwards; opacity: 0; }
+        .animate-fade-in-up-delay-6 { animation: fadeInUp 0.5s ease-in-out 0.6s forwards; opacity: 0; }
+        .animate-fade-in-up-delay-7 { animation: fadeInUp 0.5s ease-in-out 0.7s forwards; opacity: 0; }
+        .animate-fade-in-up-delay-8 { animation: fadeInUp 0.5s ease-in-out 0.8s forwards; opacity: 0; }
+        .animate-fade-in-scale-delay-5 { animation: fadeInScale 0.5s ease-in-out 0.5s forwards; opacity: 0; }
+        .animate-fade-in-scale-delay-6 { animation: fadeInScale 0.5s ease-in-out 0.6s forwards; opacity: 0; }
+        .animate-fade-in-scale-delay-7 { animation: fadeInScale 0.5s ease-in-out 0.7s forwards; opacity: 0; }
+        .animate-slide-in-left { animation: slideInLeft 0.5s ease-in-out forwards; }
+        .hover-lift { transition: transform 0.3s ease-in-out; }
+        .hover-lift:hover { transform: translateY(-5px); }
+        .hover-shift-right { transition: transform 0.3s ease-in-out; }
+        .hover-shift-right:hover { transform: translateX(5px); }
+        .hover-scale { transition: transform 0.3s ease-in-out; }
+        .hover-scale:hover { transform: scale(1.02); }
+    `;
+
+    // Inject styles
+    if (typeof document !== 'undefined') {
+        const styleId = 'dashboard-animations';
+        if (!document.getElementById(styleId)) {
+            const styleElement = document.createElement('style');
+            styleElement.id = styleId;
+            styleElement.textContent = styles;
+            document.head.appendChild(styleElement);
+        }
+    }
 
     // Calculate real-time stats from actual data
     const getStats = (): StatCard[] => {
@@ -90,12 +135,8 @@ export const DashboardPage = ({ role, userName, onNavigate }: DashboardPageProps
 
     return (
         <div className="space-y-6">
-            {/* Welcome Section */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-            >
+            {/* Welcome Section - Fade in from 0% opacity with 10px slide up */}
+            <div className="animate-fade-in-up">
                 <h1 className="text-4xl font-bold text-white mb-2">
                     Welcome back, {userName}!
                 </h1>
@@ -106,20 +147,20 @@ export const DashboardPage = ({ role, userName, onNavigate }: DashboardPageProps
                             ? `You have ${data.ecos.filter(e => e.status === "Pending").length} ECOs pending review`
                             : `Here's your ECO Flow overview for today`}
                 </p>
-            </motion.div>
+            </div>
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {stats.map((stat, index) => {
                     const Icon = stat.icon;
                     return (
-                        <motion.div
+                        <div
                             key={stat.label}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            whileHover={{ y: -5 }}
-                            className="bg-[#1A1F3F] rounded-2xl border-2 border-[#2D3561] p-6 hover:border-blue-500/50 transition-all cursor-pointer"
+                            className={`bg-[#1A1F3F] rounded-2xl border-2 border-[#2D3561] p-6 hover:border-blue-500/50 transition-all cursor-pointer hover-lift ${index === 0 ? 'animate-fade-in-up-delay-1' :
+                                    index === 1 ? 'animate-fade-in-up-delay-2' :
+                                        index === 2 ? 'animate-fade-in-up-delay-3' :
+                                            'animate-fade-in-up-delay-4'
+                                }`}
                         >
                             <div className="flex items-start justify-between mb-4">
                                 <div className={`w-12 h-12 bg-gradient-to-br ${stat.color} rounded-xl flex items-center justify-center`}>
@@ -131,27 +172,22 @@ export const DashboardPage = ({ role, userName, onNavigate }: DashboardPageProps
                             </div>
                             <p className="text-gray-400 text-sm mb-1">{stat.label}</p>
                             <p className="text-white text-3xl font-bold">{stat.value}</p>
-                        </motion.div>
+                        </div>
                     );
                 })}
             </div>
 
-            {/* Quick Access */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-            >
+            {/* Quick Access - Fade in with 0.4s delay */}
+            <div className="animate-fade-in-up-delay-4">
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-2xl font-bold text-white">Quick Access</h2>
-                    <motion.button
+                    <button
                         onClick={() => onNavigate?.("eco")}
-                        className="text-blue-400 hover:text-blue-300 text-sm font-semibold flex items-center gap-1"
-                        whileHover={{ x: 5 }}
+                        className="text-blue-400 hover:text-blue-300 text-sm font-semibold flex items-center gap-1 hover-shift-right"
                     >
                         View All ECOs
                         <ChevronRight className="w-4 h-4" />
-                    </motion.button>
+                    </button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -160,51 +196,43 @@ export const DashboardPage = ({ role, userName, onNavigate }: DashboardPageProps
                         .map((action, index) => {
                             const Icon = action.icon;
                             return (
-                                <motion.div
+                                <div
                                     key={action.title}
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    transition={{ delay: 0.5 + index * 0.1 }}
-                                    whileHover={{ scale: 1.02 }}
                                     onClick={() => onNavigate?.(action.page)}
-                                    className="bg-[#1A1F3F] rounded-2xl border-2 border-[#2D3561] p-6 hover:border-blue-500/50 transition-all cursor-pointer"
+                                    className={`bg-[#1A1F3F] rounded-2xl border-2 border-[#2D3561] p-6 hover:border-blue-500/50 transition-all cursor-pointer hover-scale ${index === 0 ? 'animate-fade-in-scale-delay-5' :
+                                            index === 1 ? 'animate-fade-in-scale-delay-6' :
+                                                'animate-fade-in-scale-delay-7'
+                                        }`}
                                 >
                                     <div className={`w-12 h-12 bg-gradient-to-br from-${action.color}-500 to-${action.color}-600 rounded-xl flex items-center justify-center mb-4`}>
                                         <Icon className="w-6 h-6 text-white" />
                                     </div>
                                     <h3 className="text-white font-bold text-lg mb-1">{action.title}</h3>
                                     <p className="text-gray-400 text-sm">{action.description}</p>
-                                </motion.div>
+                                </div>
                             );
                         })}
                 </div>
-            </motion.div>
+            </div>
 
-            {/* Recent Activity */}
+            {/* Recent Activity - Fade in with 0.8s delay */}
             {role !== "operations" && recentActivity.length > 0 && (
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.8 }}
-                    className="bg-[#1A1F3F] rounded-2xl border-2 border-[#2D3561] overflow-hidden"
-                >
+                <div className="bg-[#1A1F3F] rounded-2xl border-2 border-[#2D3561] overflow-hidden animate-fade-in-up-delay-8">
                     <div className="bg-[#232A4A] p-4 border-b border-[#2D3561]">
                         <h3 className="text-white font-bold text-lg">Recent ECO Activity</h3>
                     </div>
                     <div className="p-4 space-y-3">
                         {recentActivity.map((activity, index) => (
-                            <motion.div
+                            <div
                                 key={activity.id}
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: 0.9 + index * 0.05 }}
-                                className="flex items-center justify-between p-3 bg-[#232A4A] rounded-lg hover:bg-[#2A3250] transition-colors cursor-pointer"
+                                className="flex items-center justify-between p-3 bg-[#232A4A] rounded-lg hover:bg-[#2A3250] transition-colors cursor-pointer animate-slide-in-left"
+                                style={{ animationDelay: `${0.9 + index * 0.05}s`, opacity: 0 }}
                                 onClick={() => onNavigate?.("eco")}
                             >
                                 <div className="flex items-center gap-3">
                                     <div className={`px-2 py-1 rounded text-xs font-semibold ${activity.type === "Product"
-                                            ? "bg-purple-500/20 text-purple-300"
-                                            : "bg-orange-500/20 text-orange-300"
+                                        ? "bg-purple-500/20 text-purple-300"
+                                        : "bg-orange-500/20 text-orange-300"
                                         }`}>
                                         {activity.type}
                                     </div>
@@ -215,18 +243,18 @@ export const DashboardPage = ({ role, userName, onNavigate }: DashboardPageProps
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <span className={`px-3 py-1 rounded-lg text-xs font-semibold ${activity.status === "Approved" ? "bg-green-500/20 text-green-300" :
-                                            activity.status === "Pending" ? "bg-yellow-500/20 text-yellow-300" :
-                                                activity.status === "Draft" ? "bg-gray-500/20 text-gray-400" :
-                                                    "bg-red-500/20 text-red-300"
+                                        activity.status === "Pending" ? "bg-yellow-500/20 text-yellow-300" :
+                                            activity.status === "Draft" ? "bg-gray-500/20 text-gray-400" :
+                                                "bg-red-500/20 text-red-300"
                                         }`}>
                                         {activity.status}
                                     </span>
                                     <span className="text-gray-500 text-xs">{activity.date}</span>
                                 </div>
-                            </motion.div>
+                            </div>
                         ))}
                     </div>
-                </motion.div>
+                </div>
             )}
         </div>
     );

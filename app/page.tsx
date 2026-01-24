@@ -1,55 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { LoginPage } from "@/components/login-page";
-import { RoleLoginForm } from "@/components/role-login-form";
+import { SimpleAuth } from "@/components/simple-auth";
 import { MainDashboard } from "@/components/main-dashboard";
 import { AppDataProvider } from "@/context/AppDataContext";
 
 export default function Home() {
-  const [currentPage, setCurrentPage] = useState<
-    "login" | "roleLogin" | "dashboard"
-  >("login");
-  const [selectedRole, setSelectedRole] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userName, setUserName] = useState<string>("User");
 
-  // Login handlers
-  const handleRoleSelectLogin = (role: string) => {
-    setSelectedRole(role);
-    setCurrentPage("roleLogin");
+  const handleLogin = (email: string, password: string) => {
+    // Extract username from email
+    const name = email.split('@')[0];
+    setUserName(name.charAt(0).toUpperCase() + name.slice(1));
+    setIsAuthenticated(true);
   };
 
-  // Navigation handlers
-  const handleBackToLogin = () => {
-    setCurrentPage("login");
-    setSelectedRole(null);
-  };
-
-  const handleSwitchToSignup = () => {
-    console.log("Signup not implemented yet");
-  };
-
-  const handleAuthSuccess = () => {
-    console.log("Authentication successful for role:", selectedRole);
-    setCurrentPage("dashboard");
+  const handleSignup = (username: string, email: string, password: string) => {
+    // Set username from signup
+    setUserName(username.charAt(0).toUpperCase() + username.slice(1));
+    setIsAuthenticated(true);
   };
 
   return (
     <AppDataProvider>
       <main>
-        {/* Login Flow */}
-        {currentPage === "login" && (
-          <LoginPage onRoleSelect={handleRoleSelectLogin} onSignupClick={handleSwitchToSignup} />
-        )}
-
-        {currentPage === "roleLogin" && selectedRole && (
-          <RoleLoginForm role={selectedRole} onBack={handleBackToLogin} onSuccess={handleAuthSuccess} />
-        )}
-
-        {/* Dashboard */}
-        {currentPage === "dashboard" && selectedRole && (
+        {!isAuthenticated ? (
+          <SimpleAuth onLogin={handleLogin} onSignup={handleSignup} />
+        ) : (
           <MainDashboard
-            role={selectedRole as "engineer" | "approver" | "operations" | "admin"}
+            role="engineer"
             userName={userName}
           />
         )}

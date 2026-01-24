@@ -165,6 +165,11 @@ export const LoginPage = ({ onRoleSelect, onSignupClick }: LoginPageProps) => {
 
           {/* Login Button */}
           <motion.button
+            onClick={() => {
+              // Use selected role, or default to 'engineer' if none selected
+              const roleToUse = selectedRole || 'engineer';
+              onRoleSelect?.(roleToUse);
+            }}
             className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:from-blue-600 hover:via-blue-700 hover:to-blue-800 text-white font-bold text-base py-3 rounded-lg transition-all mb-6 shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
@@ -195,6 +200,7 @@ export const LoginPage = ({ onRoleSelect, onSignupClick }: LoginPageProps) => {
             transition={{ delay: 0.9, duration: 0.5 }}
           >
             <motion.button
+              onClick={() => alert("Google/Chrome login - OAuth integration coming soon!")}
               className="w-11 h-11 bg-[#232A4A] border-2 border-[#2D3561] rounded-lg flex items-center justify-center text-gray-400 hover:border-blue-400 hover:text-blue-400 hover:bg-[#2A3250] transition-all"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
@@ -202,6 +208,7 @@ export const LoginPage = ({ onRoleSelect, onSignupClick }: LoginPageProps) => {
               <Chrome className="w-5 h-5" />
             </motion.button>
             <motion.button
+              onClick={() => alert("Apple login - OAuth integration coming soon!")}
               className="w-11 h-11 bg-[#232A4A] border-2 border-[#2D3561] rounded-lg flex items-center justify-center text-gray-400 hover:border-blue-400 hover:text-blue-400 hover:bg-[#2A3250] transition-all"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
@@ -209,6 +216,7 @@ export const LoginPage = ({ onRoleSelect, onSignupClick }: LoginPageProps) => {
               <Apple className="w-5 h-5" />
             </motion.button>
             <motion.button
+              onClick={() => alert("Twitter/X login - OAuth integration coming soon!")}
               className="w-11 h-11 bg-[#232A4A] border-2 border-[#2D3561] rounded-lg flex items-center justify-center text-gray-400 hover:border-blue-400 hover:text-blue-400 hover:bg-[#2A3250] transition-all"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
