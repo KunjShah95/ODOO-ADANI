@@ -3,6 +3,10 @@ import { authService } from "../services/auth.service.js";
 import { LoginSchema } from "../types/auth.types.js";
 import { formatZodError } from "../utils/format-zod-error.js";
 import { HTTP_STATUS } from "../errors/http-status.js";
+import jwt from "jsonwebtoken";
+import { env } from "../config/envconfig.js";
+import { AppError } from "../errors/app-error.js";
+import { ErrorCode } from "../errors/error-codes.js";
 
 export class AuthController {
   async login(req: Request, res: Response) {
@@ -28,17 +32,43 @@ export class AuthController {
   }
 
   async refresh(req: Request, res: Response) {
-    const refreshToken = req.body?.refreshToken || req.headers["x-refresh-token"] || null;
+    // Token should be in Authorization header
+    const token = req.headers.authorization?.split(" ")[1];
 
-    const result = await authService.refresh(refreshToken);
-    res.json(result);
+    if (!token) {
+      throw new AppError(
+        "No token provided",
+        HTTP_STATUS.UNAUTHORIZED,
+        ErrorCode.UNAUTHORIZED
+      );
+    }
+
+    try {
+      // Allow expired tokens to be refreshed (ignoreExpiration: true)
+      // but still verify the signature is valid
+      const decoded = jwt.verify(token, env.jwtSecret || "secret", {
+        ignoreExpiration: true,
+      }) as any;
+
+      const result = await authService.refreshToken(
+        decoded.userId,
+        decoded.email,
+        decoded.role
+      );
+
+      res.json(result);
+    } catch (err) {
+      throw new AppError(
+        "Invalid token",
+        HTTP_STATUS.UNAUTHORIZED,
+        ErrorCode.UNAUTHORIZED
+      );
+    }
   }
 
   async logout(req: Request, res: Response) {
-    const refreshToken = req.body?.refreshToken || req.headers["x-refresh-token"] || null;
-
-    await authService.logout(refreshToken);
-    res.json({ success: true });
+    const result = await authService.logout();
+    res.json(result);
   }
 }
 

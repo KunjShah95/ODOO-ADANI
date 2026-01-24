@@ -135,6 +135,42 @@ export class AuthService {
       role: user.role,
     };
   }
+
+  async refreshToken(userId: string, email: string, role: string) {
+    // Verify user still exists
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    
+    if (!user) {
+      throw new AppError(
+        "User not found",
+        HTTP_STATUS.NOT_FOUND,
+        ErrorCode.NOT_FOUND
+      );
+    }
+
+    // Generate new token
+    const token = jwt.sign(
+      { userId: user.id, email: user.email, role: user.role },
+      env.jwtSecret || "secret",
+      { expiresIn: "24h" }
+    );
+
+    return {
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+      },
+    };
+  }
+
+  async logout() {
+    // Since we're using stateless JWT tokens, logout is handled client-side
+    // by removing the token. This endpoint just confirms the logout request.
+    return { message: "Logged out successfully" };
+  }
 }
 
 export const authService = new AuthService();
