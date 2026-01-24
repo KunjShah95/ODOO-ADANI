@@ -6,6 +6,14 @@ import { authenticateToken } from "../middleware/auth.middleware.js";
 const router = Router();
 
 router.post("/login", asyncHandler((req: Request, res: Response) => authController.login(req, res)));
+router.post(
+	"/refresh",
+	asyncHandler((req: Request, res: Response) => authController.refresh(req, res))
+);
+router.post(
+	"/logout",
+	asyncHandler((req: Request, res: Response) => authController.logout(req, res))
+);
 router.get("/me", authenticateToken, asyncHandler((req: Request, res: Response) => authController.getMe(req, res)));
 
 export default router;

@@ -26,6 +26,20 @@ export class AuthController {
     const user = await authService.getMe(req.userId!);
     res.json(user);
   }
+
+  async refresh(req: Request, res: Response) {
+    const refreshToken = req.body?.refreshToken || req.headers["x-refresh-token"] || null;
+
+    const result = await authService.refresh(refreshToken);
+    res.json(result);
+  }
+
+  async logout(req: Request, res: Response) {
+    const refreshToken = req.body?.refreshToken || req.headers["x-refresh-token"] || null;
+
+    await authService.logout(refreshToken);
+    res.json({ success: true });
+  }
 }
 
 export const authController = new AuthController();
