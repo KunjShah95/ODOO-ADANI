@@ -17,7 +17,12 @@ export function errorHandler(
     });
   }
 
+  // Log the actual error for debugging
+  console.error("Unhandled error:", err);
+  console.error("Error stack:", err.stack);
+
   return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
-    message: "Internal Server Error"
+    message: "Internal Server Error",
+    ...(process.env.NODE_ENV === "development" && { error: err.message, stack: err.stack })
   });
 }

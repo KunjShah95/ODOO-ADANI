@@ -12,14 +12,23 @@ export class ProductController {
   async createProduct(req: Request, res: Response) {
     // Determine source of data (JSON body or FormData fields)
     const file = (req as any).file;
-    const rawData = file ? JSON.parse(req.body.data || '{}') : req.body;
 
     let productData = req.body;
     if (file) {
+      // File was uploaded, data is in FormData
       if (req.body.product) {
         productData = JSON.parse(req.body.product);
+      } else {
+        // Fallback: try to parse req.body.data
+        try {
+          productData = JSON.parse(req.body.data || '{}');
+        } catch (e) {
+          // If parsing fails, use req.body directly
+          productData = req.body;
+        }
       }
     }
+    // If no file, productData is already req.body (parsed by express.json())
 
     const validation = CreateProductSchema.safeParse(productData);
 

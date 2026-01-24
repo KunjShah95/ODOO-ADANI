@@ -112,13 +112,27 @@ const ProductsPage = ({ role }: ProductsPageProps) => {
 
             if (selectedProduct.id) {
                 // Update
-                updateProduct(productData);
-                alert(`Product "${productName}" updated successfully!`);
+                try {
+                    await updateProduct(productData);
+                    alert(`Product "${productName}" updated successfully!`);
+                } catch (err) {
+                    alert(`Failed to update product: ${err instanceof Error ? err.message : 'Unknown error'}`);
+                }
             } else {
                 // Create
-                await addProduct(productData);
-                alert(`New product "${productName}" created successfully!`);
-                setSelectedProduct(null); // Reset selection after create
+                try {
+                    await addProduct(productData);
+                    alert(`New product "${productName}" created successfully!`);
+                    // Reset form after successful creation
+                    setSelectedProduct(null);
+                    setProductName("");
+                    setSalePrice("0");
+                    setCostPrice("0");
+                    setVersion("1.0");
+                    setAttachments([]);
+                } catch (err) {
+                    alert(`Failed to create product: ${err instanceof Error ? err.message : 'Unknown error'}`);
+                }
             }
         }
     };

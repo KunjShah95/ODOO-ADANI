@@ -82,7 +82,22 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
 
             setData(prev => ({
                 ...prev,
-                products: products.map((p: any) => ({ ...p, id: p.id.toString(), attachments: [] })), // Ensure ID is string
+                products: products.map((p: any) => {
+                    // Map backend product structure to frontend format
+                    // Backend has versions array, frontend expects version string
+                    const latestVersion = p.versions && p.versions.length > 0 
+                        ? p.versions[0] 
+                        : null;
+                    return {
+                        ...p,
+                        id: p.id.toString(),
+                        version: latestVersion ? latestVersion.versionNumber.toString() : "1.0",
+                        salePrice: latestVersion?.salePrice ?? p.salePrice ?? 0,
+                        costPrice: latestVersion?.costPrice ?? p.costPrice ?? 0,
+                        status: p.status === "ACTIVE" ? "Active" : (p.status === "ARCHIVED" ? "Archived" : p.status),
+                        attachments: []
+                    };
+                }),
                 boms: boms.map((b: any) => ({ ...b, id: b.id.toString() })),
                 ecos: ecos.map((e: any) => ({ ...e, id: e.id.toString() })),
             }));
@@ -102,41 +117,45 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
 
     const addProduct = async (product: Product) => {
         try {
-            const formData = new FormData();
-
-            // Send product data as a JSON string field named 'product'
-            formData.append("product", JSON.stringify({
+            const productPayload = {
                 name: product.name,
                 salePrice: Number(product.salePrice),
                 costPrice: Number(product.costPrice)
-            }));
+            };
 
-            // Attach file if exists
+            // If there are attachments, send FormData; otherwise send JSON
             if (product.attachments && product.attachments.length > 0) {
+                const formData = new FormData();
+                // Send product data as a JSON string field named 'product'
+                formData.append("product", JSON.stringify(productPayload));
                 formData.append("file", product.attachments[0]);
+                await api.products.create(formData);
+            } else {
+                // Send as plain JSON when no file
+                await api.products.create(productPayload);
             }
 
-            const newProduct = await api.products.create(formData);
-
-            setData(prev => ({
-                ...prev,
-                products: [{ ...newProduct, id: newProduct.id.toString(), attachments: [] }, ...prev.products]
-            }));
+            // Refresh data from database to get the newly created product with all its fields
+            await refreshData();
         } catch (err) {
             console.error(err);
-            // Optimistically add or show error? For now just log
+            throw err; // Re-throw to allow error handling in the component
         }
     };
 
     const updateProduct = async (product: Product) => {
         try {
-            await api.products.update(product.id, product);
-            setData(prev => ({
-                ...prev,
-                products: prev.products.map(p => p.id === product.id ? product : p)
-            }));
+            await api.products.update(product.id, {
+                name: product.name,
+                salePrice: product.salePrice,
+                costPrice: product.costPrice,
+                status: product.status === "Active" ? "ACTIVE" : (product.status === "Archived" ? "ARCHIVED" : product.status)
+            });
+            // Refresh data from database to get updated product
+            await refreshData();
         } catch (err) {
             console.error("Failed to update product:", err);
+            throw err; // Re-throw to allow error handling in the component
         }
     };
 

@@ -35,16 +35,33 @@ export class ProductService {
       },
     });
 
-    // Audit Log
-    await prisma.auditLog.create({
-      data: {
-        entityType: "PRODUCT",
-        entityId: product.id,
-        action: "CREATE",
-        changedBy: userId,
-        newValue: product,
-      },
-    });
+    // Audit Log - store only essential product data, not full relations
+    try {
+      await prisma.auditLog.create({
+        data: {
+          entityType: "PRODUCT",
+          entityId: product.id,
+          action: "CREATE",
+          changedBy: userId,
+          newValue: {
+            id: product.id,
+            name: product.name,
+            status: product.status,
+            createdAt: product.createdAt,
+            versions: product.versions.map(v => ({
+              id: v.id,
+              versionNumber: v.versionNumber,
+              salePrice: v.salePrice,
+              costPrice: v.costPrice,
+              status: v.status
+            }))
+          },
+        },
+      });
+    } catch (auditError) {
+      // Log audit error but don't fail the product creation
+      console.error("Failed to create audit log:", auditError);
+    }
 
     return product;
   }

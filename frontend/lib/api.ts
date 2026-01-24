@@ -29,7 +29,15 @@ export async function fetchAPI(endpoint: string, options: FetchOptions = {}) {
     const data = await response.json();
 
     if (!response.ok) {
-        throw new Error(data.message || data.errors?.[0]?.message || `API Error: ${response.statusText}`);
+        // Handle backend error format: { errors: [{ path, message }] } or { message: string }
+        let errorMessage = data.message;
+        if (!errorMessage && data.errors && Array.isArray(data.errors) && data.errors.length > 0) {
+            errorMessage = data.errors[0].message || data.errors.map((e: any) => e.message).join(", ");
+        }
+        if (!errorMessage) {
+            errorMessage = `API Error: ${response.statusText}`;
+        }
+        throw new Error(errorMessage);
     }
 
     return data;
@@ -55,7 +63,13 @@ export const api = {
     },
     products: {
         getAll: () => fetchAPI("/api/products"),
-        create: (data: any) => fetchAPI("/api/products", { method: "POST", body: JSON.stringify(data) }),
+        create: (data: any) => {
+            // If data is FormData, send it directly; otherwise stringify JSON
+            if (data instanceof FormData) {
+                return fetchAPI("/api/products", { method: "POST", body: data });
+            }
+            return fetchAPI("/api/products", { method: "POST", body: JSON.stringify(data) });
+        },
         update: (id: string, data: any) => fetchAPI(`/api/products/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
         delete: (id: string) => fetchAPI(`/api/products/${id}`, { method: "DELETE" }),
     },

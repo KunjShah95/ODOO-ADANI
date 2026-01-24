@@ -1,4 +1,4 @@
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, NextFunction } from "express";
 import { asyncHandler } from "../middleware/async-error.middleware.js";
 import { productController } from "../controllers/product.controller.js";
 import { authenticateToken } from "../middleware/auth.middleware.js";
@@ -8,9 +8,19 @@ const router = Router();
 
 router.use(authenticateToken);
 
+// Middleware to conditionally use multer only for multipart/form-data
+const optionalFileUpload = (req: Request, res: Response, next: NextFunction) => {
+  const contentType = req.headers["content-type"] || "";
+  if (contentType.includes("multipart/form-data")) {
+    return upload.single("file")(req, res, next);
+  }
+  // For JSON requests, skip multer and let express.json() handle it
+  next();
+};
+
 router.post(
   "/",
-  upload.single("file"),
+  optionalFileUpload,
   asyncHandler((req: Request, res: Response) =>
     productController.createProduct(req, res)
   )
