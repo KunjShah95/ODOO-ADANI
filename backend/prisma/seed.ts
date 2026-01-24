@@ -10,13 +10,13 @@ async function main() {
   if (process.env.NODE_ENV !== 'production') {
     console.log('🗑️  Clearing existing data...');
     await prisma.auditLog.deleteMany({});
-    await prisma.eCOApproval.deleteMany({});
-    await prisma.eCO.deleteMany({});
+    await prisma.ecoApproval.deleteMany({});
+    await prisma.eco.deleteMany({});
     await prisma.approvalRule.deleteMany({});
     await prisma.stageConfig.deleteMany({});
-    await prisma.BOMOperation.deleteMany({});
-    await prisma.BOMComponent.deleteMany({});
-    await prisma.BOM.deleteMany({});
+    await prisma.bomOperation.deleteMany({});
+    await prisma.bomComponent.deleteMany({});
+    await prisma.bom.deleteMany({});
     await prisma.productVersion.deleteMany({});
     await prisma.product.deleteMany({});
     await prisma.user.deleteMany({});
@@ -105,7 +105,12 @@ async function main() {
 
   for (const stage of stages) {
     await prisma.stageConfig.create({
-      data: stage,
+      data: {
+        stageName: stage.stageName,
+        sequence: stage.sequence,
+        approvalRequired: stage.approvalRequired,
+        approverRole: stage.approverRole as any,
+      },
     });
   }
 
@@ -118,29 +123,29 @@ async function main() {
   const approvalRules = [
     {
       ecoType: 'PRODUCT' as const,
-      stage: 'ECOStage.APPROVAL_1',
+      stage: 'APPROVAL_1' as const,
       mandatoryApprovers: 1,
     },
     {
       ecoType: 'PRODUCT' as const,
-      stage: 'ECOStage.APPROVAL_2',
+      stage: 'APPROVAL_2' as const,
       mandatoryApprovers: 1,
     },
     {
       ecoType: 'BOM' as const,
-      stage: 'ECOStage.APPROVAL_1',
+      stage: 'APPROVAL_1' as const,
       mandatoryApprovers: 1,
     },
     {
       ecoType: 'BOM' as const,
-      stage: 'ECOStage.APPROVAL_2',
+      stage: 'APPROVAL_2' as const,
       mandatoryApprovers: 1,
     },
   ];
 
   for (const rule of approvalRules) {
     await prisma.approvalRule.create({
-      data: rule,
+      data: rule as any,
     });
   }
 
@@ -269,7 +274,7 @@ async function main() {
     // SEED SAMPLE ECO
   console.log('\n📝 Creating sample ECO...');
 
-  const eco1 = await prisma.eCO.create({
+  const eco1 = await prisma.eco.create({
     data: {
       title: 'Update Solar Panel pricing for Q2 2026',
       description:

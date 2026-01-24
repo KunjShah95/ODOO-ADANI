@@ -7,7 +7,7 @@ import {
 } from "../types/eco.types.js";
 import { formatZodError } from "../utils/format-zod-error.js";
 import { HTTP_STATUS } from "../errors/http-status.js";
-import { ECOStage } from "@prisma/client";
+import type { EcoStage } from "@prisma/client";
 
 export class ECOController {
   async createECO(req: Request, res: Response) {
@@ -20,7 +20,7 @@ export class ECOController {
     }
 
     const eco = await ecoService.createECO(validation.data, req.userId!);
-    res.status(201).json(eco);
+    res.status(HTTP_STATUS.CREATED).json(eco);
   }
 
   async listECOs(req: Request, res: Response) {
@@ -29,7 +29,8 @@ export class ECOController {
   }
 
   async getECOById(req: Request, res: Response) {
-    const eco = await ecoService.getECOById(req.params.id);
+    const id: string = typeof req.params.id === 'string' ? req.params.id : req.params.id[0];
+    const eco = await ecoService.getECOById(id);
     res.json(eco);
   }
 
@@ -42,8 +43,9 @@ export class ECOController {
         .json({ errors: formatZodError(validation.error) });
     }
 
+    const id: string = typeof req.params.id === 'string' ? req.params.id : req.params.id[0];
     const eco = await ecoService.updateECO(
-      req.params.id,
+      id,
       validation.data,
       req.userId!
     );
@@ -59,8 +61,9 @@ export class ECOController {
         .json({ errors: formatZodError(validation.error) });
     }
 
+    const id: string = typeof req.params.id === 'string' ? req.params.id : req.params.id[0];
     const eco = await ecoService.approveECO(
-      req.params.id,
+      id,
       req.userId!,
       validation.data.notes
     );
@@ -76,8 +79,9 @@ export class ECOController {
         .json({ errors: formatZodError(validation.error) });
     }
 
+    const id: string = typeof req.params.id === 'string' ? req.params.id : req.params.id[0];
     const eco = await ecoService.rejectECO(
-      req.params.id,
+      id,
       req.userId!,
       validation.data.notes
     );
@@ -85,23 +89,27 @@ export class ECOController {
   }
 
   async getApprovalHistory(req: Request, res: Response) {
-    const approvals = await ecoService.getECOApprovalHistory(req.params.id);
+    const id: string = typeof req.params.id === 'string' ? req.params.id : req.params.id[0];
+    const approvals = await ecoService.getECOApprovalHistory(id);
     res.json(approvals);
   }
 
   async getECOsByProduct(req: Request, res: Response) {
-    const ecos = await ecoService.getECOsByProduct(req.params.productId);
+    const productId: string = typeof req.params.productId === 'string' ? req.params.productId : req.params.productId[0];
+    const ecos = await ecoService.getECOsByProduct(productId);
     res.json(ecos);
   }
 
   async getECOsByStage(req: Request, res: Response) {
-    const stage = req.params.stage as ECOStage;
+    const stageParam: string = typeof req.params.stage === 'string' ? req.params.stage : req.params.stage[0];
+    const stage = stageParam as EcoStage;
     const ecos = await ecoService.getECOsByStage(stage);
     res.json(ecos);
   }
 
   async getChanges(req: Request, res: Response) {
-    const diff = await ecoService.generateDiff(req.params.id);
+    const id: string = typeof req.params.id === 'string' ? req.params.id : req.params.id[0];
+    const diff = await ecoService.generateDiff(id);
     res.json(diff);
   }
 }
