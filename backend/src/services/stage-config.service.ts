@@ -1,7 +1,5 @@
 import { prisma } from "../db/prisma.js";
-import { AppError } from "../errors/app-error.js";
-import { ErrorCode } from "../errors/error-codes.js";
-import { HTTP_STATUS } from "../errors/http-status.js";
+import { Errors } from "../errors/common-errors.js";
 import type { StageConfigCreate, StageConfigUpdate, StageReorder } from "../types/stage.types.js";
 
 export class StageConfigService {
@@ -17,11 +15,7 @@ export class StageConfigService {
     });
 
     if (!config) {
-      throw new AppError(
-        "Stage configuration not found",
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
-      );
+      throw Errors.StageConfigNotFound;
     }
 
     return config;
@@ -33,11 +27,7 @@ export class StageConfigService {
     });
 
     if (!config) {
-      throw new AppError(
-        `Stage '${stageName}' not found`,
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
-      );
+      throw Errors.StageConfigNotFound;
     }
 
     return config;
@@ -50,11 +40,7 @@ export class StageConfigService {
     });
 
     if (existing) {
-      throw new AppError(
-        "Stage with this name already exists",
-        HTTP_STATUS.CONFLICT,
-        ErrorCode.CONFLICT
-      );
+      throw Errors.StageNameExists;
     }
 
     // Check if sequence is unique
@@ -63,11 +49,7 @@ export class StageConfigService {
     });
 
     if (seqExists) {
-      throw new AppError(
-        `Sequence ${data.sequence} already in use`,
-        HTTP_STATUS.CONFLICT,
-        ErrorCode.CONFLICT
-      );
+      throw Errors.SequenceInUse(data.sequence);
     }
 
     return await prisma.stageConfig.create({
@@ -89,11 +71,7 @@ export class StageConfigService {
       });
 
       if (existing) {
-        throw new AppError(
-          "Stage with this name already exists",
-          HTTP_STATUS.CONFLICT,
-          ErrorCode.CONFLICT
-        );
+        throw Errors.StageNameExists;
       }
     }
 
@@ -107,11 +85,7 @@ export class StageConfigService {
       });
 
       if (existing) {
-        throw new AppError(
-          `Sequence ${data.sequence} already in use`,
-          HTTP_STATUS.CONFLICT,
-          ErrorCode.CONFLICT
-        );
+        throw Errors.SequenceInUse(data.sequence);
       }
     }
 
@@ -133,11 +107,7 @@ export class StageConfigService {
     });
 
     if (ecoWithStage) {
-      throw new AppError(
-        "Cannot delete stage with active ECOs",
-        HTTP_STATUS.CONFLICT,
-        ErrorCode.CONFLICT
-      );
+      throw Errors.CannotDeleteStageWithActiveECOs;
     }
 
     await prisma.stageConfig.delete({
@@ -156,21 +126,13 @@ export class StageConfigService {
     });
 
     if (existing.length !== ids.length) {
-      throw new AppError(
-        "One or more stage IDs not found",
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
-      );
+      throw Errors.OneOrMoreStageIDsNotFound;
     }
 
     // Check for duplicate sequences
     const sequences = data.stages.map((s) => s.sequence);
     if (new Set(sequences).size !== sequences.length) {
-      throw new AppError(
-        "Duplicate sequences provided",
-        HTTP_STATUS.BAD_REQUEST,
-        ErrorCode.VALIDATION_ERROR
-      );
+      throw Errors.DuplicateSequences;
     }
 
     // Update all in transaction

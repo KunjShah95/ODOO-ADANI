@@ -1,7 +1,5 @@
 import { prisma } from "../db/prisma.js";
-import { AppError } from "../errors/app-error.js";
-import { ErrorCode } from "../errors/error-codes.js";
-import { HTTP_STATUS } from "../errors/http-status.js";
+import { Errors } from "../errors/common-errors.js";
 import { StageConfigCreate, StageConfigUpdate, StageReorder } from "../types/stage.types.js";
 
 export class StageService {
@@ -16,7 +14,7 @@ export class StageService {
   async updateConfig(id: string, data: StageConfigUpdate) {
     const existing = await prisma.stageConfig.findUnique({ where: { id } });
     if (!existing) {
-      throw new AppError("Stage config not found", HTTP_STATUS.NOT_FOUND, ErrorCode.NOT_FOUND);
+      throw Errors.StageConfigNotFound;
     }
 
     return prisma.stageConfig.update({ where: { id }, data });
@@ -25,7 +23,7 @@ export class StageService {
   async deleteConfig(id: string) {
     const existing = await prisma.stageConfig.findUnique({ where: { id } });
     if (!existing) {
-      throw new AppError("Stage config not found", HTTP_STATUS.NOT_FOUND, ErrorCode.NOT_FOUND);
+      throw Errors.StageConfigNotFound;
     }
     await prisma.stageConfig.delete({ where: { id } });
     return { message: "Stage config deleted", id };

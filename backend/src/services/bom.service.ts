@@ -1,7 +1,5 @@
 import { prisma } from "../db/prisma.js";
-import { AppError } from "../errors/app-error.js";
-import { ErrorCode } from "../errors/error-codes.js";
-import { HTTP_STATUS } from "../errors/http-status.js";
+import { Errors } from "../errors/common-errors.js";
 import { CreateBOM, UpdateBOM } from "../types/bom.types.js";
 
 export class BOMService {
@@ -12,11 +10,7 @@ export class BOMService {
     });
 
     if (!product) {
-      throw new AppError(
-        "Product not found",
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
-      );
+      throw Errors.ProductNotFound;
     }
 
     // Create BOM with components and operations
@@ -70,11 +64,7 @@ export class BOMService {
     });
 
     if (!bom) {
-      throw new AppError(
-        "BOM not found",
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
-      );
+      throw Errors.BOMNotFound;
     }
 
     return bom;

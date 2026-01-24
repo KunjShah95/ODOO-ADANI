@@ -1,7 +1,5 @@
 import { prisma } from "../db/prisma.js";
-import { AppError } from "../errors/app-error.js";
-import { ErrorCode } from "../errors/error-codes.js";
-import { HTTP_STATUS } from "../errors/http-status.js";
+import { Errors } from "../errors/common-errors.js";
 import type { CreateProduct, UpdateProduct } from "../types/product.types.js";
 
 export class ProductService {
@@ -12,11 +10,7 @@ export class ProductService {
     });
 
     if (existingProduct) {
-      throw new AppError(
-        "Product with this name already exists",
-        HTTP_STATUS.CONFLICT,
-        ErrorCode.CONFLICT
-      );
+      throw Errors.ProductExists;
     }
 
     // Create product with initial version
@@ -78,11 +72,7 @@ export class ProductService {
     });
 
     if (!product) {
-      throw new AppError(
-        "Product not found",
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
-      );
+      throw Errors.ProductNotFound;
     }
 
     return product;

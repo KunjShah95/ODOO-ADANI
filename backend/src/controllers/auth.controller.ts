@@ -1,12 +1,11 @@
 import { Request, Response } from "express";
 import { authService } from "../services/auth.service.js";
-import { LoginSchema } from "../types/auth.types.js";
+import { LoginSchema, RefreshTokenSchema } from "../types/auth.types.js";
 import { formatZodError } from "../utils/format-zod-error.js";
 import { HTTP_STATUS } from "../errors/http-status.js";
 import jwt from "jsonwebtoken";
 import { env } from "../config/envconfig.js";
-import { AppError } from "../errors/app-error.js";
-import { ErrorCode } from "../errors/error-codes.js";
+import { Errors } from "../errors/common-errors.js";
 
 export class AuthController {
   async login(req: Request, res: Response) {
@@ -32,15 +31,21 @@ export class AuthController {
   }
 
   async refresh(req: Request, res: Response) {
-    // Token should be in Authorization header
-    const token = req.headers.authorization?.split(" ")[1];
+    // Validate request body if token is provided there
+    const bodyValidation = RefreshTokenSchema.safeParse(req.body);
+    
+    // Token can be in Authorization header or request body
+    const tokenFromHeader = req.headers.authorization?.split(" ")[1];
+    const tokenFromBody = bodyValidation.success ? bodyValidation.data.token : undefined;
+    const token = tokenFromHeader || tokenFromBody;
 
     if (!token) {
-      throw new AppError(
-        "No token provided",
-        HTTP_STATUS.UNAUTHORIZED,
-        ErrorCode.UNAUTHORIZED
-      );
+      if (!bodyValidation.success) {
+        return res
+          .status(HTTP_STATUS.BAD_REQUEST)
+          .json({ errors: formatZodError(bodyValidation.error) });
+      }
+      throw Errors.NoToken;
     }
 
     try {
@@ -58,11 +63,7 @@ export class AuthController {
 
       res.json(result);
     } catch (err) {
-      throw new AppError(
-        "Invalid token",
-        HTTP_STATUS.UNAUTHORIZED,
-        ErrorCode.UNAUTHORIZED
-      );
+      throw Errors.InvalidToken;
     }
   }
 

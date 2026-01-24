@@ -1,7 +1,5 @@
 import{prisma} from "../db/prisma.js";
-import { AppError } from "../errors/app-error.js";
-import { ErrorCode } from "../errors/error-codes.js";
-import { HTTP_STATUS } from "../errors/http-status.js";
+import { Errors } from "../errors/common-errors.js";
 import jwt from "jsonwebtoken";
 import * as bcrypt from "bcrypt";
 import { env } from "../config/envconfig.js";
@@ -10,20 +8,12 @@ export class AuthService {
   async login(email: string, password: string) {
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
-      throw new AppError(
-        "Invalid email or password",
-        HTTP_STATUS.UNAUTHORIZED,
-        ErrorCode.UNAUTHORIZED
-      );
+      throw Errors.InvalidCredentials;
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
     if (!isPasswordValid) {
-      throw new AppError(
-        "Invalid email or password",
-        HTTP_STATUS.UNAUTHORIZED,
-        ErrorCode.UNAUTHORIZED
-      );    
+      throw Errors.InvalidCredentials;    
     }
      const token = jwt.sign(
       { userId: user.id, email: user.email, role: user.role },
@@ -46,11 +36,7 @@ export class AuthService {
     const user = await prisma.user.findUnique({ where: { id: userId } });
 
     if (!user) {
-      throw new AppError(
-        "User not found",
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
-      );
+      throw Errors.UserNotFound;
     }
 
     return {
@@ -66,11 +52,7 @@ export class AuthService {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     
     if (!user) {
-      throw new AppError(
-        "User not found",
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
-      );
+      throw Errors.UserNotFound;
     }
 
     // Generate new token

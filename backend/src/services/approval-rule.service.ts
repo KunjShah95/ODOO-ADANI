@@ -1,7 +1,5 @@
 import { prisma } from "../db/prisma.js";
-import { AppError } from "../errors/app-error.js";
-import { ErrorCode } from "../errors/error-codes.js";
-import { HTTP_STATUS } from "../errors/http-status.js";
+import { Errors } from "../errors/common-errors.js";
 import { ApprovalRuleUpsert } from "../types/approval-rule.types.js";
 
 export class ApprovalRuleService {
@@ -38,7 +36,7 @@ export class ApprovalRuleService {
       },
     });
     if (!rule) {
-      throw new AppError("Approval rule not found", HTTP_STATUS.NOT_FOUND, ErrorCode.NOT_FOUND);
+      throw Errors.ApprovalRuleNotFound;
     }
     return rule;
   }

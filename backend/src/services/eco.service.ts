@@ -1,7 +1,5 @@
 import { prisma } from "../db/prisma.js";
-import { AppError } from "../errors/app-error.js";
-import { ErrorCode } from "../errors/error-codes.js";
-import { HTTP_STATUS } from "../errors/http-status.js";
+import { Errors } from "../errors/common-errors.js";
 import { CreateECO, UpdateECO } from "../types/eco.types.js";
 import { EcoStage } from "@prisma/client";
 
@@ -13,11 +11,7 @@ export class ECOService {
         where: { id: data.productId },
       });
       if (!product) {
-        throw new AppError(
-          "Product not found",
-          HTTP_STATUS.NOT_FOUND,
-          ErrorCode.NOT_FOUND
-        );
+        throw Errors.ProductNotFound;
       }
     }
 
@@ -26,11 +20,7 @@ export class ECOService {
         where: { id: data.bomId },
       });
       if (!bom) {
-        throw new AppError(
-          "BOM not found",
-          HTTP_STATUS.NOT_FOUND,
-          ErrorCode.NOT_FOUND
-        );
+        throw Errors.BOMNotFound;
       }
     }
 
@@ -91,11 +81,7 @@ export class ECOService {
     });
 
     if (!eco) {
-      throw new AppError(
-        "ECO not found",
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
-      );
+      throw Errors.ECONotFound;
     }
 
     return eco;
@@ -106,19 +92,11 @@ export class ECOService {
 
     // Only allow updates if in NEW stage and created by user
     if (eco.currentStage !== EcoStage.NEW) {
-      throw new AppError(
-        "Can only update ECOs in NEW stage",
-        HTTP_STATUS.BAD_REQUEST,
-        ErrorCode.VALIDATION_ERROR
-      );
+      throw Errors.CanOnlyUpdateECOsInNewStage;
     }
 
     if (eco.createdBy !== userId) {
-      throw new AppError(
-        "Cannot update other users' ECOs",
-        HTTP_STATUS.UNAUTHORIZED,
-        ErrorCode.UNAUTHORIZED
-      );
+      throw Errors.CannotUpdateOtherUsersECOs;
     }
 
     const updated = await prisma.eco.update({
@@ -145,21 +123,13 @@ export class ECOService {
     // Get user role
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
-      throw new AppError(
-        "User not found",
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
-      );
+      throw Errors.UserNotFound;
     }
 
     // Determine next stage
     const nextStage = this.getNextStage(eco.currentStage);
     if (!nextStage) {
-      throw new AppError(
-        "ECO is already in final stage",
-        HTTP_STATUS.BAD_REQUEST,
-        ErrorCode.VALIDATION_ERROR
-      );
+      throw Errors.ECOAlreadyInFinalStage;
     }
 
     // Create approval record
