@@ -6,8 +6,8 @@ import { AppDataProvider } from "@/context/AppDataContext";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-    title: "ODOO ADANI",
-    description: "Dashboard Application",
+    title: "ECO Flow - Engineering Change Orders",
+    description: "Manage engineering change orders efficiently",
 };
 
 export default function RootLayout({

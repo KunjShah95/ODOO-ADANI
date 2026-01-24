@@ -215,8 +215,8 @@ const ProductsPage = ({ role }: ProductsPageProps) => {
                                     <td className="py-4 px-6 text-gray-300">{product.version}</td>
                                     <td className="py-4 px-6">
                                         <span className={`px-3 py-1 rounded-lg text-xs font-semibold ${product.status === "Active"
-                                                ? "bg-green-500/20 text-green-300 border border-green-500/30"
-                                                : "bg-gray-500/20 text-gray-400 border border-gray-500/30"
+                                            ? "bg-green-500/20 text-green-300 border border-green-500/30"
+                                            : "bg-gray-500/20 text-gray-400 border border-gray-500/30"
                                             }`}>
                                             {product.status}
                                         </span>
@@ -356,21 +356,6 @@ const ProductsPage = ({ role }: ProductsPageProps) => {
                             <Info className="w-3 h-3" />
                             Version field should only update if product ECO is done
                         </p>
-                    </div>
-
-                    {/* Breakdown Info */}
-                    <div className="bg-blue-500/10 border-2 border-dashed border-blue-500/30 rounded-xl p-4">
-                        <h4 className="text-blue-300 font-bold mb-2 flex items-center gap-2">
-                            <FileText className="w-4 h-4" />
-                            Breakdown
-                        </h4>
-                        <ul className="text-blue-400/80 text-sm space-y-1">
-                            <li>1. <strong>Product Name:</strong> Text Field with max 255 char.</li>
-                            <li>2. <strong>Sales Price:</strong> Monetary Field</li>
-                            <li>3. <strong>Cost Price:</strong> Monetary Field</li>
-                            <li>4. <strong>Attachments:</strong> Its should store documents type excel, pdf, images etc</li>
-                            <li>5. <strong>Version Field:</strong> Numeric ReadOnly Field, should only update if product eco is done</li>
-                        </ul>
                     </div>
                 </motion.div>
             )}

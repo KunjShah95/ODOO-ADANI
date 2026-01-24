@@ -77,8 +77,8 @@ const ReportingPage = ({ role }: ReportingPageProps) => {
                                     <td className="py-4 px-6 text-white font-medium">{eco.title}</td>
                                     <td className="py-4 px-6">
                                         <span className={`px-3 py-1 rounded-lg text-xs font-semibold ${eco.type === "Product"
-                                                ? "bg-purple-500/20 text-purple-300"
-                                                : "bg-orange-500/20 text-orange-300"
+                                            ? "bg-purple-500/20 text-purple-300"
+                                            : "bg-orange-500/20 text-orange-300"
                                             }`}>
                                             {eco.type}
                                         </span>
@@ -102,16 +102,6 @@ const ReportingPage = ({ role }: ReportingPageProps) => {
                 </div>
             </motion.div>
 
-            {/* Note */}
-            <div className="bg-blue-500/10 border-2 border-dashed border-blue-500/30 rounded-xl p-4">
-                <p className="text-blue-300 font-semibold mb-1 flex items-center gap-2">
-                    <FileText className="w-4 h-4" />
-                    Note
-                </p>
-                <p className="text-blue-400/80 text-sm">
-                    Makes on only changes clickable, and redirect to changes view made in that ECO
-                </p>
-            </div>
         </div>
     );
 };
