@@ -32,3 +32,12 @@ Thumbs.db
 
 context/
 .vscode
+
+# Tests - do not commit tests to the repo
+__tests__/
+**/__tests__/
+*.test.ts
+*.spec.ts
+src/**/*.test.ts
+src/**/*.spec.ts
+
