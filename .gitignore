@@ -1,0 +1,28 @@
+# General dependencies and build output
+node_modules/
+dist/
+
+# Environment files
+.env
+.env.*
+*.env
+
+# Logs
+*.log
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Workspace-specific folders
+context/
+
+# Backend artifacts
+backend/node_modules/
+backend/dist/
+backend/.env
+backend/.env.*
+backend/*.env
+backend/*.log
