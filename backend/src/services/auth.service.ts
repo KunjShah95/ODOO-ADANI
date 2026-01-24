@@ -114,7 +114,7 @@ export class AuthService {
       this.revokedRefreshTokens.add(refreshToken);
     }
 
-    return { success: true };
+    return { success: true, message: "Logged out successfully" };
   }
 
   async getMe(userId: string) {
@@ -165,12 +165,5 @@ export class AuthService {
       },
     };
   }
-
-  async logout() {
-    // Since we're using stateless JWT tokens, logout is handled client-side
-    // by removing the token. This endpoint just confirms the logout request.
-    return { message: "Logged out successfully" };
-  }
 }
-
 export const authService = new AuthService();

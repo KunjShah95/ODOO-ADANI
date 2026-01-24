@@ -3,7 +3,11 @@ import { AppError } from "../errors/app-error.js";
 import { ErrorCode } from "../errors/error-codes.js";
 import { HTTP_STATUS } from "../errors/http-status.js";
 import { CreateECO, UpdateECO } from "../types/eco.types.js";
-import { EcoStage } from "@prisma/client";
+import { EcoStage, AuditEntityType } from "@prisma/client";
+import { stageSignpostService } from "./stage-signpost.service.js";
+import { versionActivationService } from "./version-activation.service.js";
+import { diffEngineService } from "./diff-engine.service.js";
+import { auditLoggerService } from "./audit-logger.service.js";
 
 export class ECOService {
   async createECO(data: CreateECO, userId: string) {
@@ -59,19 +63,45 @@ export class ECOService {
       },
     });
 
+    // Audit log for ECO creation
+    await auditLoggerService.logCreate(AuditEntityType.ECO, eco.id, userId, {
+      title: eco.title,
+      ecoType: eco.ecoType,
+      productId: eco.productId,
+      bomId: eco.bomId,
+      stage: eco.currentStage,
+    });
+
     return eco;
   }
 
-  async listECOs() {
-    return await prisma.eco.findMany({
-      include: {
-        product: true,
-        bom: true,
-        user: true,
-        approvals: true,
-      },
-      orderBy: { createdAt: "desc" },
-    });
+  async listECOs(options?: { page?: number; pageSize?: number }) {
+    const page = options?.page || 1;
+    const pageSize = options?.pageSize || 25;
+    const skip = (page - 1) * pageSize;
+
+    const [items, total] = await Promise.all([
+      prisma.eco.findMany({
+        include: {
+          product: true,
+          bom: true,
+          user: true,
+          approvals: true,
+        },
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: pageSize,
+      }),
+      prisma.eco.count(),
+    ]);
+
+    return {
+      page,
+      pageSize,
+      total,
+      totalPages: Math.ceil(total / pageSize),
+      items,
+    };
   }
 
   async getECOById(ecoId: string) {
@@ -121,6 +151,12 @@ export class ECOService {
       );
     }
 
+    const oldData = {
+      title: eco.title,
+      description: eco.description,
+      changesData: eco.changesData,
+    };
+
     const updated = await prisma.eco.update({
       where: { id: ecoId },
       data: {
@@ -136,38 +172,39 @@ export class ECOService {
       },
     });
 
+    // Audit log for update
+    await auditLoggerService.logUpdate(AuditEntityType.ECO, ecoId, userId, oldData, {
+      title: updated.title,
+      description: updated.description,
+      changesData: "[Changes Data Updated]",
+    });
+
     return updated;
   }
 
   async approveECO(ecoId: string, userId: string, notes?: string) {
     const eco = await this.getECOById(ecoId);
 
-    // Get user role
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) {
+    // Use Stage Signpost Engine to validate progression
+    const progressResult = await stageSignpostService.canProgress(ecoId, userId);
+
+    if (!progressResult.allowed) {
       throw new AppError(
-        "User not found",
-        HTTP_STATUS.NOT_FOUND,
-        ErrorCode.NOT_FOUND
+        progressResult.reason || "Cannot progress ECO",
+        HTTP_STATUS.FORBIDDEN,
+        ErrorCode.UNAUTHORIZED
       );
     }
 
-    // Determine next stage
-    const nextStage = this.getNextStage(eco.currentStage);
-    if (!nextStage) {
-      throw new AppError(
-        "ECO is already in final stage",
-        HTTP_STATUS.BAD_REQUEST,
-        ErrorCode.VALIDATION_ERROR
-      );
-    }
+    const fromStage = eco.currentStage;
+    const toStage = progressResult.nextStage!;
 
     // Create approval record
     await prisma.ecoApproval.create({
       data: {
         ecoId,
         approverId: userId,
-        stage: nextStage,
+        stage: toStage,
         notes: notes,
         status: "APPROVED",
       },
@@ -176,7 +213,7 @@ export class ECOService {
     // Update ECO stage
     const updated = await prisma.eco.update({
       where: { id: ecoId },
-      data: { currentStage: nextStage },
+      data: { currentStage: toStage },
       include: {
         product: true,
         bom: true,
@@ -185,9 +222,26 @@ export class ECOService {
       },
     });
 
-    // If final stage, activate version (optional enhancement)
-    if (nextStage === EcoStage.DONE) {
-      await this.activateVersion(updated);
+    // Audit log for approval
+    await auditLoggerService.logApprove(ecoId, userId, {
+      fromStage,
+      toStage,
+      notes,
+    });
+
+    // If final stage, activate version using Version Activation Transaction
+    if (stageSignpostService.isFinalStage(toStage)) {
+      await versionActivationService.activateVersion(
+        {
+          id: eco.id,
+          ecoType: eco.ecoType,
+          productId: eco.productId,
+          bomId: eco.bomId,
+          changesData: eco.changesData,
+          versionUpdate: eco.versionUpdate,
+        },
+        userId
+      );
     }
 
     return updated;
@@ -195,6 +249,7 @@ export class ECOService {
 
   async rejectECO(ecoId: string, userId: string, notes?: string) {
     const eco = await this.getECOById(ecoId);
+    const stage = eco.currentStage;
 
     // Create rejection approval record
     await prisma.ecoApproval.create({
@@ -217,6 +272,12 @@ export class ECOService {
         user: true,
         approvals: { include: { approver: true } },
       },
+    });
+
+    // Audit log for rejection
+    await auditLoggerService.logReject(ecoId, userId, {
+      stage,
+      notes,
     });
 
     return updated;
@@ -243,68 +304,55 @@ export class ECOService {
     });
   }
 
-  async getECOsByStage(stage: EcoStage) {
-    return await prisma.eco.findMany({
-      where: { currentStage: stage },
-      include: {
-        product: true,
-        bom: true,
-        user: true,
-        approvals: true,
-      },
-      orderBy: { createdAt: "desc" },
-    });
-  }
+  async getECOsByStage(stage: EcoStage, options?: { page?: number; pageSize?: number }) {
+    const page = options?.page || 1;
+    const pageSize = options?.pageSize || 25;
+    const skip = (page - 1) * pageSize;
 
-  async generateDiff(ecoId: string) {
-    const eco = await this.getECOById(ecoId);
-
-    if (eco.ecoType === "PRODUCT" && eco.product) {
-      const oldVersion = eco.product.versions[eco.product.versions.length - 1];
-      const changes = eco.changesData as any;
-
-      return {
-        type: "PRODUCT",
-        changes: {
-          salePrice: {
-            old: oldVersion?.salePrice,
-            new: changes?.salePrice,
-            changed: oldVersion?.salePrice !== changes?.salePrice,
-          },
-          costPrice: {
-            old: oldVersion?.costPrice,
-            new: changes?.costPrice,
-            changed: oldVersion?.costPrice !== changes?.costPrice,
-          },
+    const [items, total] = await Promise.all([
+      prisma.eco.findMany({
+        where: { currentStage: stage },
+        include: {
+          product: true,
+          bom: true,
+          user: true,
+          approvals: true,
         },
-      };
-    }
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: pageSize,
+      }),
+      prisma.eco.count({ where: { currentStage: stage } }),
+    ]);
 
-    if (eco.ecoType === "BOM" && eco.bom) {
-      return {
-        type: "BOM",
-        components: eco.bom.components,
-        operations: eco.bom.operations,
-      };
-    }
-
-    return null;
-  }
-
-  private getNextStage(currentStage: EcoStage): EcoStage | null {
-    const stageSequence = {
-      [EcoStage.NEW]: EcoStage.APPROVAL_1,
-      [EcoStage.APPROVAL_1]: EcoStage.APPROVAL_2,
-      [EcoStage.APPROVAL_2]: EcoStage.DONE,
-      [EcoStage.DONE]: null,
+    return {
+      page,
+      pageSize,
+      total,
+      totalPages: Math.ceil(total / pageSize),
+      items,
     };
-
-    return stageSequence[currentStage];
   }
 
-  private async activateVersion(eco: any) {
-    // Optional version activation logic
-    // Can be implemented based on your needs
+  /**
+   * Generate diff using the Diff Engine
+   */
+  async generateDiff(ecoId: string) {
+    return await diffEngineService.generateDiff(ecoId);
+  }
+
+  /**
+   * Generate side-by-side comparison
+   */
+  async generateComparison(ecoId: string) {
+    return await diffEngineService.generateComparison(ecoId);
+  }
+
+  /**
+   * Check if user can approve ECO (uses Stage Signpost)
+   */
+  async canUserApprove(ecoId: string, userId: string) {
+    return await stageSignpostService.canProgress(ecoId, userId);
   }
 }
 

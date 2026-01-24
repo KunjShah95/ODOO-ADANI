@@ -67,8 +67,17 @@ export class AuthController {
   }
 
   async logout(req: Request, res: Response) {
-    const result = await authService.logout();
-    res.json(result);
+    const refreshTokenFromAuthHeader = req.headers.authorization?.startsWith("Bearer ")
+      ? req.headers.authorization.split(" ")[1]
+      : undefined;
+
+    const refreshToken =
+      typeof (req.body as any)?.refreshToken === "string"
+        ? (req.body as any).refreshToken
+        : refreshTokenFromAuthHeader;
+
+    const result = await authService.logout(refreshToken);
+    return res.status(200).json(result);
   }
 }
 

@@ -24,8 +24,11 @@ export class ECOController {
   }
 
   async listECOs(req: Request, res: Response) {
-    const ecos = await ecoService.listECOs();
-    res.json(ecos);
+    const page = parseInt(req.query.page as string) || 1;
+    const pageSize = parseInt(req.query.pageSize as string) || 25;
+
+    const result = await ecoService.listECOs({ page, pageSize });
+    res.json(result);
   }
 
   async getECOById(req: Request, res: Response) {
@@ -103,14 +106,29 @@ export class ECOController {
   async getECOsByStage(req: Request, res: Response) {
     const stageParam: string = typeof req.params.stage === 'string' ? req.params.stage : req.params.stage[0];
     const stage = stageParam as EcoStage;
-    const ecos = await ecoService.getECOsByStage(stage);
-    res.json(ecos);
+    const page = parseInt(req.query.page as string) || 1;
+    const pageSize = parseInt(req.query.pageSize as string) || 25;
+
+    const result = await ecoService.getECOsByStage(stage, { page, pageSize });
+    res.json(result);
   }
 
   async getChanges(req: Request, res: Response) {
     const id: string = typeof req.params.id === 'string' ? req.params.id : req.params.id[0];
     const diff = await ecoService.generateDiff(id);
     res.json(diff);
+  }
+
+  async getComparison(req: Request, res: Response) {
+    const id: string = typeof req.params.id === 'string' ? req.params.id : req.params.id[0];
+    const comparison = await ecoService.generateComparison(id);
+    res.json(comparison);
+  }
+
+  async canApprove(req: Request, res: Response) {
+    const id: string = typeof req.params.id === 'string' ? req.params.id : req.params.id[0];
+    const result = await ecoService.canUserApprove(id, req.userId!);
+    res.json(result);
   }
 }
 

@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">0% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>16/16</span>
+                <span class='fraction'>0/13</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">0% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>16/16</span>
+                <span class='fraction'>0/13</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line high'></div>
+    <div class='status-line low'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -89,58 +89,85 @@
 <a name='L24'></a><a href='#L24'>24</a>
 <a name='L25'></a><a href='#L25'>25</a>
 <a name='L26'></a><a href='#L26'>26</a>
-<a name='L27'></a><a href='#L27'>27</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// src/app/app.ts
 &nbsp;
 import express from "express";
 import cors from "cors";
 import { HTTP_CONFIG } from "../config/http.config.js";
 import { errorHandler } from "../middleware/error-handler.middleware.js";
-import { healthRouter } from "../routes/health.routes.js";
+import approvalRuleRoutes from "../routes/approval-rule.routes.js";
+import auditRoutes from "../routes/audit.routes.js";
 import authRoutes from "../routes/auth.routes.js";
 import bomRoutes from "../routes/bom.routes.js";
 import ecoRoutes from "../routes/eco.routes.js";
+import { healthRouter } from "../routes/health.routes.js";
+import productRoutes from "../routes/product.routes.js";
+import reportRoutes from "../routes/report.routes.js";
+import stageRoutes from "../routes/stage.routes.js";
 &nbsp;
+export const app = <span class="cstat-no" title="statement not covered" >express();</span>
 &nbsp;
-export const app = express();
-&nbsp;
-app.use(cors());
-app.use(express.json({ limit: HTTP_CONFIG.jsonLimit }));
+<span class="cstat-no" title="statement not covered" >app.use(cors());</span>
+<span class="cstat-no" title="statement not covered" >app.use(express.json({ limit: HTTP_CONFIG.jsonLimit }));</span>
 &nbsp;
 // Health and diagnostic routes
-app.use("/health", healthRouter);
+<span class="cstat-no" title="statement not covered" >app.use("/health", healthRouter);</span>
 &nbsp;
 // API Routes
-app.use("/api/auth", authRoutes);
-app.use("/api/boms", bomRoutes);
-app.use("/api/ecos", ecoRoutes);
+<span class="cstat-no" title="statement not covered" >app.use("/api/approval-rules", approvalRuleRoutes);</span>
+<span class="cstat-no" title="statement not covered" >app.use("/api/audits", auditRoutes);</span>
+<span class="cstat-no" title="statement not covered" >app.use("/api/auth", authRoutes);</span>
+<span class="cstat-no" title="statement not covered" >app.use("/api/boms", bomRoutes);</span>
+<span class="cstat-no" title="statement not covered" >app.use("/api/ecos", ecoRoutes);</span>
+<span class="cstat-no" title="statement not covered" >app.use("/api/products", productRoutes);</span>
+<span class="cstat-no" title="statement not covered" >app.use("/api/reports", reportRoutes);</span>
+<span class="cstat-no" title="statement not covered" >app.use("/api/stages", stageRoutes);</span>
 &nbsp;
-app.use(errorHandler);
+<span class="cstat-no" title="statement not covered" >app.use(errorHandler);</span>
 &nbsp;</pre></td></tr></table></pre>
 
                 <div class='push'></div><!-- for sticky footer -->
@@ -148,7 +175,7 @@ app.use(errorHandler);
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-01-24T10:48:44.899Z
+                at 2026-01-24T13:07:54.198Z
             </div>
         <script src="../prettify.js"></script>
         <script>

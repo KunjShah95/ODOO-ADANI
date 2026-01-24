@@ -4,6 +4,7 @@ import express from "express";
 import cors from "cors";
 import { HTTP_CONFIG } from "../config/http.config.js";
 import { errorHandler } from "../middleware/error-handler.middleware.js";
+import { auditContextMiddleware, auditResponseMiddleware } from "../middleware/audit.middleware.js";
 import approvalRuleRoutes from "../routes/approval-rule.routes.js";
 import auditRoutes from "../routes/audit.routes.js";
 import authRoutes from "../routes/auth.routes.js";
@@ -19,6 +20,10 @@ export const app = express();
 app.use(cors());
 app.use(express.json({ limit: HTTP_CONFIG.jsonLimit }));
 
+// Audit middleware for automatic logging
+app.use(auditContextMiddleware);
+app.use(auditResponseMiddleware);
+
 // Health and diagnostic routes
 app.use("/health", healthRouter);
 
@@ -33,3 +38,4 @@ app.use("/api/reports", reportRoutes);
 app.use("/api/stages", stageRoutes);
 
 app.use(errorHandler);
+

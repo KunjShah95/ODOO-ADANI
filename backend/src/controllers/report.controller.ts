@@ -2,18 +2,27 @@ import { Request, Response } from "express";
 import { reportService } from "../services/report.service.js";
 
 export class ReportController {
-  async ecoHistory(_req: Request, res: Response) {
-    const data = await reportService.ecoHistory();
+  async ecoHistory(req: Request, res: Response) {
+    const page = parseInt(req.query.page as string) || 1;
+    const pageSize = parseInt(req.query.pageSize as string) || 25;
+
+    const data = await reportService.ecoHistory({ page, pageSize });
     res.json(data);
   }
 
-  async productVersions(_req: Request, res: Response) {
-    const data = await reportService.productVersions();
+  async productVersions(req: Request, res: Response) {
+    const page = parseInt(req.query.page as string) || 1;
+    const pageSize = parseInt(req.query.pageSize as string) || 25;
+
+    const data = await reportService.productVersions({ page, pageSize });
     res.json(data);
   }
 
-  async bomChanges(_req: Request, res: Response) {
-    const data = await reportService.bomChanges();
+  async bomChanges(req: Request, res: Response) {
+    const page = parseInt(req.query.page as string) || 1;
+    const pageSize = parseInt(req.query.pageSize as string) || 25;
+
+    const data = await reportService.bomChanges({ page, pageSize });
     res.json(data);
   }
 

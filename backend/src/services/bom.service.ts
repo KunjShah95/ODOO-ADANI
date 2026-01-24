@@ -20,7 +20,7 @@ export class BOMService {
     }
 
     // Create BOM with components and operations
-    const bom = await prisma.bOM.create({
+    const bom = await prisma.bom.create({
       data: {
         productId: data.productId,
         status: "ACTIVE",
@@ -48,7 +48,7 @@ export class BOMService {
   }
 
   async listBOMs() {
-    return await prisma.bOM.findMany({
+    return await prisma.bom.findMany({
       where: { status: "ACTIVE" },
       include: {
         product: true,
@@ -60,7 +60,7 @@ export class BOMService {
   }
 
   async getBOMById(bomId: string) {
-    const bom = await prisma.bOM.findUnique({
+    const bom = await prisma.bom.findUnique({
       where: { id: bomId },
       include: {
         product: true,
@@ -81,7 +81,7 @@ export class BOMService {
   }
 
   async getBOMsByProduct(productId: string) {
-    return await prisma.bOM.findMany({
+    return await prisma.bom.findMany({
       where: { productId, status: "ACTIVE" },
       include: {
         components: { include: { componentProduct: true } },
@@ -97,11 +97,11 @@ export class BOMService {
     // Update components if provided
     if (data.components) {
       // Delete old components
-      await prisma.bOMComponent.deleteMany({ where: { bomId } });
+      await prisma.bomComponent.deleteMany({ where: { bomId } });
 
       // Create new components
       for (const comp of data.components) {
-        await prisma.bOMComponent.create({
+        await prisma.bomComponent.create({
           data: {
             bomId,
             componentProductId: comp.componentProductId,
@@ -114,11 +114,11 @@ export class BOMService {
     // Update operations if provided
     if (data.operations) {
       // Delete old operations
-      await prisma.bOMOperation.deleteMany({ where: { bomId } });
+      await prisma.bomOperation.deleteMany({ where: { bomId } });
 
       // Create new operations
       for (const op of data.operations) {
-        await prisma.bOMOperation.create({
+        await prisma.bomOperation.create({
           data: {
             bomId,
             operationName: op.operationName,
@@ -134,7 +134,7 @@ export class BOMService {
   async deleteBOM(bomId: string) {
     const bom = await this.getBOMById(bomId);
 
-    await prisma.bOM.update({
+    await prisma.bom.update({
       where: { id: bomId },
       data: { status: "ARCHIVED" },
     });
@@ -145,7 +145,7 @@ export class BOMService {
   async getBOMComponents(bomId: string) {
     const bom = await this.getBOMById(bomId);
 
-    return await prisma.bOMComponent.findMany({
+    return await prisma.bomComponent.findMany({
       where: { bomId },
       include: { componentProduct: true },
     });
@@ -154,7 +154,7 @@ export class BOMService {
   async getBOMOperations(bomId: string) {
     await this.getBOMById(bomId);
 
-    return await prisma.bOMOperation.findMany({
+    return await prisma.bomOperation.findMany({
       where: { bomId },
     });
   }

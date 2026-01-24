@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">62.96% </span>
+                <span class="strong">0% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>17/27</span>
+                <span class='fraction'>0/22</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">0% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>17/17</span>
+                <span class='fraction'>0/12</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line medium'></div>
+    <div class='status-line low'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -83,45 +83,45 @@
 <a name='L18'></a><a href='#L18'>18</a>
 <a name='L19'></a><a href='#L19'>19</a>
 <a name='L20'></a><a href='#L20'>20</a>
-<a name='L21'></a><a href='#L21'>21</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
+<a name='L21'></a><a href='#L21'>21</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span></td><td class="text"><pre class="prettyprint lang-js">import { Router, Request, Response } from "express";
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Router, Request, Response } from "express";
 import { asyncHandler } from "../middleware/async-error.middleware.js";
 import { ecoController } from "../controllers/eco.controller.js";
 import { authenticateToken } from "../middleware/auth.middleware.js";
 &nbsp;
-const router = Router();
+const router = <span class="cstat-no" title="statement not covered" >Router();</span>
 &nbsp;
-router.use(authenticateToken);
+<span class="cstat-no" title="statement not covered" >router.use(authenticateToken);</span>
 &nbsp;
-router.post("/", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.createECO(req, res))</span>);
-router.get("/", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.listECOs(req, res))</span>);
-router.get("/:id", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.getECOById(req, res))</span>);
-router.patch("/:id", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.updateECO(req, res))</span>);
-router.patch("/:id/approve", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.approveECO(req, res))</span>);
-router.patch("/:id/reject", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.rejectECO(req, res))</span>);
-router.get("/:id/changes", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.getChanges(req, res))</span>);
-router.get("/:id/approval-history", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.getApprovalHistory(req, res))</span>);
-router.get("/product/:productId", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.getECOsByProduct(req, res))</span>);
-router.get("/by-stage/:stage", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.getECOsByStage(req, res))</span>);
+<span class="cstat-no" title="statement not covered" >router.post("/", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.createECO(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.get("/", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.listECOs(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.get("/:id", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.getECOById(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.patch("/:id", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.updateECO(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.patch("/:id/approve", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.approveECO(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.patch("/:id/reject", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.rejectECO(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.get("/:id/changes", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.getChanges(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.get("/:id/approval-history", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.getApprovalHistory(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.get("/product/:productId", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.getECOsByProduct(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.get("/by-stage/:stage", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >ecoController.getECOsByStage(req, res))</span>);</span>
 &nbsp;
 export default router;</pre></td></tr></table></pre>
 
@@ -130,7 +130,7 @@ export default router;</pre></td></tr></table></pre>
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-01-24T10:48:44.899Z
+                at 2026-01-24T13:07:54.198Z
             </div>
         <script src="../prettify.js"></script>
         <script>

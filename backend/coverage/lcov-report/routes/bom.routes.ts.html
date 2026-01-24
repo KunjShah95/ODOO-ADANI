@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">65.21% </span>
+                <span class="strong">0% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>15/23</span>
+                <span class='fraction'>0/18</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">0% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>15/15</span>
+                <span class='fraction'>0/10</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line medium'></div>
+    <div class='status-line low'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -81,41 +81,41 @@
 <a name='L16'></a><a href='#L16'>16</a>
 <a name='L17'></a><a href='#L17'>17</a>
 <a name='L18'></a><a href='#L18'>18</a>
-<a name='L19'></a><a href='#L19'>19</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
+<a name='L19'></a><a href='#L19'>19</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span></td><td class="text"><pre class="prettyprint lang-js">import { Router, Request, Response } from "express";
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Router, Request, Response } from "express";
 import { asyncHandler } from "../middleware/async-error.middleware.js";
 import { bomController } from "../controllers/bom.controller.js";
 import { authenticateToken } from "../middleware/auth.middleware.js";
 &nbsp;
-const router = Router();
+const router = <span class="cstat-no" title="statement not covered" >Router();</span>
 &nbsp;
-router.use(authenticateToken);
+<span class="cstat-no" title="statement not covered" >router.use(authenticateToken);</span>
 &nbsp;
-router.post("/", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.createBOM(req, res))</span>);
-router.get("/", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.listBOMs(req, res))</span>);
-router.get("/:id", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.getBOMById(req, res))</span>);
-router.get("/product/:productId", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.getBOMsByProduct(req, res))</span>);
-router.patch("/:id", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.updateBOM(req, res))</span>);
-router.delete("/:id", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.deleteBOM(req, res))</span>);
-router.get("/:id/components", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.getBOMComponents(req, res))</span>);
-router.get("/:id/operations", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.getBOMOperations(req, res))</span>);
+<span class="cstat-no" title="statement not covered" >router.post("/", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.createBOM(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.get("/", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.listBOMs(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.get("/:id", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.getBOMById(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.get("/product/:productId", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.getBOMsByProduct(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.patch("/:id", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.updateBOM(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.delete("/:id", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.deleteBOM(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.get("/:id/components", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.getBOMComponents(req, res))</span>);</span>
+<span class="cstat-no" title="statement not covered" >router.get("/:id/operations", asyncHandler(<span class="fstat-no" title="function not covered" >(r</span>eq: Request, res: Response) =&gt; <span class="cstat-no" title="statement not covered" >bomController.getBOMOperations(req, res))</span>);</span>
 &nbsp;
 export default router;</pre></td></tr></table></pre>
 
@@ -124,7 +124,7 @@ export default router;</pre></td></tr></table></pre>
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-01-24T10:48:44.899Z
+                at 2026-01-24T13:07:54.198Z
             </div>
         <script src="../prettify.js"></script>
         <script>
