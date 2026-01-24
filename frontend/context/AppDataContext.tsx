@@ -292,13 +292,14 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
                 bomId = bom?.id;
             }
             
+            const ecoType = (eco.type ?? "Product").toString().toUpperCase();
             const newEco = await api.ecos.create({
                 title: eco.title,
                 description: eco.title, // Use title as description if not provided
-                ecoType: eco.type.toUpperCase() as "PRODUCT" | "BOM", // Backend expects UPPERCASE
+                ecoType: (ecoType === "BOM" ? "BOM" : "PRODUCT") as "PRODUCT" | "BOM",
                 productId: productId,
                 bomId: bomId,
-                versionUpdate: eco.createNewVersion || false,
+                versionUpdate: !!eco.createNewVersion,
                 changesData: eco.effectiveDate ? { effectiveDate: eco.effectiveDate } : undefined
             });
             
