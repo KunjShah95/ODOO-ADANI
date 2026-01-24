@@ -1,0 +1,11 @@
+{
+  "watch": ["src", "prisma"],
+  "ext": "ts",
+  "ignore": ["src/**/*.test.ts", "dist"],
+  "exec": "ts-node",
+  "env": {
+    "NODE_ENV": "development"
+  },
+  "legacyWatch": false,
+  "delay": 500
+}

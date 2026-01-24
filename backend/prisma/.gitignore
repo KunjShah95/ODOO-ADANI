@@ -1,0 +1,13 @@
+# Prisma
+.env
+.env.*.local
+node_modules/
+dist/
+*.log
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
