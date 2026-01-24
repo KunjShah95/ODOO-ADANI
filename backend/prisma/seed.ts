@@ -22,9 +22,7 @@ async function main() {
     await prisma.user.deleteMany({});
   }
 
-  // ============================================================================
   // SEED DEFAULT USERS
-  // ============================================================================
 
   console.log('👤 Creating default users...');
 
@@ -74,9 +72,7 @@ async function main() {
   console.log(`   - ${admin.email} (ADMIN)`);
   console.log(`   - ${operations.email} (OPERATIONS)`);
 
-  // ============================================================================
   // SEED STAGE CONFIGURATION
-  // ============================================================================
 
   console.log('\n📋 Creating stage configuration...');
 
@@ -115,9 +111,7 @@ async function main() {
 
   console.log('✅ Stage configuration created');
 
-  // ============================================================================
   // SEED APPROVAL RULES
-  // ============================================================================
 
   console.log('\n📋 Creating approval rules...');
 
@@ -152,9 +146,8 @@ async function main() {
 
   console.log('✅ Approval rules created');
 
-  // ============================================================================
   // SEED SAMPLE PRODUCTS
-  // ============================================================================
+  
 
   console.log('\n📦 Creating sample products...');
 
@@ -217,9 +210,7 @@ async function main() {
   console.log(`   - ${product2.name}`);
   console.log(`   - ${product3.name}`);
 
-  // ============================================================================
   // SEED SAMPLE BOMs
-  // ============================================================================
 
   console.log('\n🔧 Creating sample BOMs...');
 
@@ -275,10 +266,7 @@ async function main() {
   console.log(`   - BOM for ${product1.name}`);
   console.log(`   - BOM for ${product2.name}`);
 
-  // ============================================================================
-  // SEED SAMPLE ECO (Draft)
-  // ============================================================================
-
+    // SEED SAMPLE ECO
   console.log('\n📝 Creating sample ECO...');
 
   const eco1 = await prisma.eCO.create({
@@ -302,9 +290,7 @@ async function main() {
   console.log('✅ Sample ECO created:');
   console.log(`   - ${eco1.title} (Stage: ${eco1.currentStage})`);
 
-  // ============================================================================
   // COMPLETION
-  // ============================================================================
 
   console.log('\n✨ Database seeding completed successfully!');
   console.log('\n📊 Summary:');
