@@ -126,7 +126,7 @@ export class ECOService {
       data: {
         title: data.title || eco.title,
         description: data.description,
-        changesData: data.changesData || eco.changesData,
+        changesData: data.changesData || eco.changesData || undefined,
       },
       include: {
         product: true,
