@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { BarChart3, Download, Eye, Info, FileText } from "lucide-react";
 import { useState } from "react";
+import ECOComparison from "@/components/eco-comparison";
 
 interface ReportingPageProps {
     role: "engineer" | "approver" | "operations" | "admin";
@@ -13,13 +14,15 @@ import { useAppData } from "@/context/AppDataContext";
 const ReportingPage = ({ role }: ReportingPageProps) => {
     const { data } = useAppData();
     const ecos = data.ecos;
+    const [showComparison, setShowComparison] = useState<{ show: boolean; type: "Product" | "BoM" } | null>(null);
 
     const handleExport = () => {
         alert("Exporting ECO Report to Excel...");
     };
 
     const handleViewChanges = (eco: any) => {
-        alert(`Viewing changes for ECO ${eco.id}: ${eco.title}`);
+        // Open the comparison modal with the ECO type
+        setShowComparison({ show: true, type: eco.type === "Product" ? "Product" : "BoM" });
     };
 
     return (
@@ -101,6 +104,13 @@ const ReportingPage = ({ role }: ReportingPageProps) => {
                 </div>
             </motion.div>
 
+            {/* ECO Comparison Modal */}
+            {showComparison && (
+                <ECOComparison
+                    ecoType={showComparison.type}
+                    onClose={() => setShowComparison(null)}
+                />
+            )}
         </div>
     );
 };

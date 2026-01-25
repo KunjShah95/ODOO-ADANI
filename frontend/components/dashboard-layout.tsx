@@ -20,6 +20,7 @@ import {
     Clock,
     UserCircle
 } from "lucide-react";
+import { api } from "@/lib/api";
 
 interface DashboardLayoutProps {
     children: ReactNode;
@@ -430,7 +431,17 @@ export const DashboardLayout = ({
                                             </motion.button>
 
                                             <motion.button
-                                                onClick={() => window.location.reload()}
+                                                onClick={async () => {
+                                                    try {
+                                                        await api.auth.logout();
+                                                        window.location.href = "/";
+                                                    } catch (error) {
+                                                        console.error("Logout failed:", error);
+                                                        // Force logout even if API fails
+                                                        localStorage.removeItem("token");
+                                                        window.location.href = "/";
+                                                    }
+                                                }}
                                                 className="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-red-500/10 transition-colors text-red-400 hover:text-red-300"
                                                 whileHover={{ x: 4 }}
                                                 whileTap={{ scale: 0.98 }}

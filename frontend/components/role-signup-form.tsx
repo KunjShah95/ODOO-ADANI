@@ -111,10 +111,20 @@ export const RoleSignupForm = ({ role, onBack, onSuccess }: RoleSignupFormProps)
       setIsLoading(true);
 
       try {
-        // Simulate API call
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        // Call actual API with role
+        const { api } = await import("@/lib/api");
+        const response = await api.auth.signup(name, email, password, role);
+        
+        // Store token
+        localStorage.setItem("token", response.token);
+        
+        // Store user info
+        if (response.user) {
+          localStorage.setItem("userId", response.user.id);
+          localStorage.setItem("userRole", response.user.role);
+        }
 
-        // Simulate success
+        // Show success
         setSubmitSuccess(true);
         setTimeout(() => {
           setSubmitSuccess(false);
@@ -125,15 +135,15 @@ export const RoleSignupForm = ({ role, onBack, onSuccess }: RoleSignupFormProps)
           setAgreedToTerms(false);
           onSuccess?.();
         }, 1000);
-      } catch (error) {
+      } catch (error: any) {
         setErrors({
-          general: "An error occurred. Please try again.",
+          general: error.message || "An error occurred. Please try again.",
         });
       } finally {
         setIsLoading(false);
       }
     },
-    [onSuccess, agreedToTerms]
+    [onSuccess, agreedToTerms, name, email, password, role]
   );
 
   // Animation variants

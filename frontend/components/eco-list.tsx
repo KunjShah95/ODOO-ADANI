@@ -16,8 +16,11 @@ interface ECOListProps {
 import { useAppData } from "@/context/AppDataContext";
 
 export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
-    const { data, addECO, approveECO, rejectECO } = useAppData();
+    const { data, addECO, submitECO, approveECO, rejectECO, refreshData } = useAppData();
     const ecos = data.ecos;
+
+    // Get current user ID from localStorage
+    const currentUserId = typeof window !== 'undefined' ? localStorage.getItem("userId") : null;
 
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
@@ -60,14 +63,37 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
 
     const filteredEcos = getFilteredECOs();
 
-    const handleApprove = (ecoId: string) => {
-        approveECO(ecoId);
-        alert(`ECO ${ecoId} approved!`);
+    const handleSubmit = async (ecoId: string) => {
+        try {
+            await submitECO(ecoId);
+            // Refresh data to show updated status
+            await refreshData();
+            alert(`ECO submitted for approval! Status changed from Draft to Pending.`);
+        } catch (err) {
+            alert(`Failed to submit ECO: ${err instanceof Error ? err.message : 'Unknown error'}`);
+        }
     };
 
-    const handleReject = (ecoId: string) => {
-        rejectECO(ecoId);
-        alert(`ECO ${ecoId} rejected!`);
+    const handleApprove = async (ecoId: string) => {
+        try {
+            await approveECO(ecoId);
+            // Refresh data to show updated status
+            await refreshData();
+            alert(`ECO approved! Status changed from Pending to Approved.`);
+        } catch (err) {
+            alert(`Failed to approve ECO: ${err instanceof Error ? err.message : 'Unknown error'}`);
+        }
+    };
+
+    const handleReject = async (ecoId: string) => {
+        try {
+            await rejectECO(ecoId);
+            // Refresh data to show updated status
+            await refreshData();
+            alert(`ECO rejected! Status changed from Pending to Draft.`);
+        } catch (err) {
+            alert(`Failed to reject ECO: ${err instanceof Error ? err.message : 'Unknown error'}`);
+        }
     };
 
     const handleSaveECO = async (newEco: any) => {
@@ -95,6 +121,7 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
 
     const canCreateECO = role === "engineer" || role === "admin";
     const canApprove = role === "approver";
+    const canSubmit = role === "engineer" || role === "admin";
 
     return (
         <>
@@ -164,13 +191,13 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
                                     <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Product</th>
                                     <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Status</th>
                                     <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Date</th>
-                                    {canApprove && <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Actions</th>}
+                                    {(canApprove || canSubmit) && <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Actions</th>}
                                 </tr>
                             </thead>
                             <tbody>
                                 {filteredEcos.length === 0 ? (
                                     <tr>
-                                        <td colSpan={canApprove ? 7 : 6} className="py-12 text-center text-gray-400">
+                                        <td colSpan={(canApprove || canSubmit) ? 7 : 6} className="py-12 text-center text-gray-400">
                                             No ECOs found
                                         </td>
                                     </tr>
@@ -204,27 +231,44 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
                                                 </span>
                                             </td>
                                             <td className="py-4 px-6 text-gray-500 font-mono text-sm">{eco.date}</td>
-                                            {canApprove && (
+                                            {(canApprove || canSubmit) && (
                                                 <td className="py-4 px-6">
                                                     <div className="flex items-center gap-2">
-                                                        <motion.button
-                                                            onClick={() => handleApprove(eco.id)}
-                                                            className="px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-sm font-semibold flex items-center gap-1 transition-all"
-                                                            whileHover={{ scale: 1.05 }}
-                                                            whileTap={{ scale: 0.95 }}
-                                                        >
-                                                            <Check className="w-4 h-4" />
-                                                            Approve
-                                                        </motion.button>
-                                                        <motion.button
-                                                            onClick={() => handleReject(eco.id)}
-                                                            className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg text-sm font-semibold flex items-center gap-1 transition-all"
-                                                            whileHover={{ scale: 1.05 }}
-                                                            whileTap={{ scale: 0.95 }}
-                                                        >
-                                                            <X className="w-4 h-4" />
-                                                            Reject
-                                                        </motion.button>
+                                                        {/* Engineer Submit Button - Only for Draft ECOs created by current user */}
+                                                        {canSubmit && eco.status === "Draft" && eco.createdById === currentUserId && (
+                                                            <motion.button
+                                                                onClick={() => handleSubmit(eco.id)}
+                                                                className="px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm font-semibold flex items-center gap-1 transition-all"
+                                                                whileHover={{ scale: 1.05 }}
+                                                                whileTap={{ scale: 0.95 }}
+                                                            >
+                                                                <Plus className="w-4 h-4" />
+                                                                Submit
+                                                            </motion.button>
+                                                        )}
+                                                        {/* Approver Buttons - Only for Pending ECOs */}
+                                                        {canApprove && eco.status === "Pending" && (
+                                                            <>
+                                                                <motion.button
+                                                                    onClick={() => handleApprove(eco.id)}
+                                                                    className="px-3 py-1.5 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg text-sm font-semibold flex items-center gap-1 transition-all"
+                                                                    whileHover={{ scale: 1.05 }}
+                                                                    whileTap={{ scale: 0.95 }}
+                                                                >
+                                                                    <Check className="w-4 h-4" />
+                                                                    Approve
+                                                                </motion.button>
+                                                                <motion.button
+                                                                    onClick={() => handleReject(eco.id)}
+                                                                    className="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg text-sm font-semibold flex items-center gap-1 transition-all"
+                                                                    whileHover={{ scale: 1.05 }}
+                                                                    whileTap={{ scale: 0.95 }}
+                                                                >
+                                                                    <X className="w-4 h-4" />
+                                                                    Reject
+                                                                </motion.button>
+                                                            </>
+                                                        )}
                                                     </div>
                                                 </td>
                                             )}

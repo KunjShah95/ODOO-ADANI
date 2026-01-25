@@ -31,6 +31,7 @@ interface ECO {
     bom?: string;
     status: string;
     createdBy: string;
+    createdById?: string; // User ID of creator
     date: string;
     changes: number;
     effectiveDate: string;
@@ -54,6 +55,7 @@ interface AppContextType {
     updateBoM: (bom: BoM) => void;
     addECO: (eco: ECO) => Promise<void>;
     updateECO: (eco: ECO) => Promise<void>;
+    submitECO: (id: string) => Promise<void>;
     approveECO: (id: string) => Promise<void>;
     rejectECO: (id: string) => Promise<void>;
     addStage: (stage: string) => Promise<void>;
@@ -85,8 +87,8 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
                 products: products.map((p: any) => {
                     // Map backend product structure to frontend format
                     // Backend has versions array, frontend expects version string
-                    const latestVersion = p.versions && p.versions.length > 0 
-                        ? p.versions[0] 
+                    const latestVersion = p.versions && p.versions.length > 0
+                        ? p.versions[0]
                         : null;
                     return {
                         ...p,
@@ -117,19 +119,19 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
                 }),
                 ecos: ecos.map((e: any) => {
                     // Map backend ECO structure to frontend format
-                    // Backend uses currentStage (NEW, APPROVAL_1, APPROVAL_2, DONE)
+                    // Backend uses currentStage (NEW, APPROVAL_1, DONE)
                     // Frontend expects status (Draft, Pending, Approved, Rejected)
                     const stageToStatus: Record<string, string> = {
                         "NEW": "Draft",
                         "APPROVAL_1": "Pending",
-                        "APPROVAL_2": "Pending",
+                        "APPROVAL_2": "Pending", // Keep for backward compatibility
                         "DONE": "Approved"
                     };
-                    
+
                     // Check if there are any rejected approvals
                     const hasRejected = e.approvals?.some((a: any) => a.status === "REJECTED");
                     const status = hasRejected ? "Rejected" : (stageToStatus[e.currentStage] || e.currentStage || "Draft");
-                    
+
                     return {
                         ...e,
                         id: e.id.toString(),
@@ -138,6 +140,7 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
                         product: e.product?.name || e.productId || "",
                         bom: e.bom?.reference || e.bomId || "",
                         createdBy: e.user?.name || e.user?.email || e.createdBy || "",
+                        createdById: e.userId || e.user?.id, // Map createdById
                         date: e.createdAt ? new Date(e.createdAt).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                         changes: 0, // Can be calculated from changesData if needed
                         effectiveDate: e.changesData?.effectiveDate || "",
@@ -238,7 +241,7 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
             };
 
             await api.boms.create(bomPayload);
-            
+
             // Refresh data from database to get the newly created BOM with all its fields
             await refreshData();
         } catch (err) {
@@ -267,7 +270,7 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
             if (ops.length > 0) payload.operations = ops;
 
             await api.boms.update(bom.id, payload);
-            
+
             // Refresh data from database to get updated BOM
             await refreshData();
         } catch (err) {
@@ -284,14 +287,14 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
                 const product = data.products.find(p => p.name === eco.product);
                 productId = product?.id;
             }
-            
+
             // Find BOM ID from BOM reference if BOM is provided as string
             let bomId: string | undefined;
             if (eco.bom) {
                 const bom = data.boms.find(b => b.reference === eco.bom || b.id === eco.bom);
                 bomId = bom?.id;
             }
-            
+
             const ecoType = (eco.type ?? "Product").toString().toUpperCase();
             const newEco = await api.ecos.create({
                 title: eco.title,
@@ -302,7 +305,7 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
                 versionUpdate: !!eco.createNewVersion,
                 changesData: eco.effectiveDate ? { effectiveDate: eco.effectiveDate } : undefined
             });
-            
+
             // Refresh data from database to get the newly created ECO with all its fields
             await refreshData();
         } catch (err) {
@@ -324,15 +327,23 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
+    const submitECO = async (id: string) => {
+        try {
+            await api.ecos.submit(id);
+            await refreshData(); // Refresh to get updated status
+        } catch (err) {
+            console.error("Failed to submit ECO:", err);
+            throw err; // Re-throw to allow error handling in the component
+        }
+    };
+
     const approveECO = async (id: string) => {
         try {
             await api.ecos.approve(id);
-            setData(prev => ({
-                ...prev,
-                ecos: prev.ecos.map(e => e.id === id ? { ...e, status: "Approved" } : e)
-            }));
+            await refreshData(); // Refresh to get updated status
         } catch (err) {
             console.error("Failed to approve ECO:", err);
+            throw err; // Re-throw to allow error handling in the component
         }
     };
 
@@ -388,6 +399,7 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
             updateBoM,
             addECO,
             updateECO,
+            submitECO,
             approveECO,
             rejectECO,
             addStage,

@@ -13,6 +13,7 @@ export const SignupSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
   username: z.string().min(2),
+  role: z.enum(["ENGINEER", "APPROVER", "ADMIN", "OPERATIONS"]).optional().default("ENGINEER"),
 });
 
 export type Login = z.infer<typeof LoginSchema>;

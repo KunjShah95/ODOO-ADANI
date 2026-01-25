@@ -52,9 +52,9 @@ export async function fetchAPI(endpoint: string, options: FetchOptions = {}) {
         // 1. { errors: [{ path, message }] } - Validation errors
         // 2. { message: string, code?: string } - AppError format
         // 3. { message: string } - Generic error
-        
+
         let errorMessage: string;
-        
+
         // Check for validation errors array format
         if (data.errors && Array.isArray(data.errors) && data.errors.length > 0) {
             // Extract all error messages from the errors array
@@ -68,11 +68,11 @@ export async function fetchAPI(endpoint: string, options: FetchOptions = {}) {
                     return null;
                 })
                 .filter((msg: string | null) => msg !== null);
-            
-            errorMessage = messages.length > 0 
-                ? messages.join(", ") 
+
+            errorMessage = messages.length > 0
+                ? messages.join(", ")
                 : "Validation error";
-        } 
+        }
         // Check for message field (AppError or generic error)
         else if (data.message && typeof data.message === "string") {
             errorMessage = data.message;
@@ -100,10 +100,10 @@ export const api = {
                 method: "POST",
                 body: JSON.stringify({ email, password })
             }),
-        signup: (username: string, email: string, password: string) =>
+        signup: (username: string, email: string, password: string, role: string = "ENGINEER") =>
             fetchAPI("/api/auth/signup", {
                 method: "POST",
-                body: JSON.stringify({ username, email, password })
+                body: JSON.stringify({ username, email, password, role: role.toUpperCase() })
             }),
         getMe: () => fetchAPI("/api/auth/me"),
         logout: () => {
@@ -133,8 +133,9 @@ export const api = {
         getAll: () => fetchAPI("/api/ecos"),
         create: (data: any) => fetchAPI("/api/ecos", { method: "POST", body: JSON.stringify(data) }),
         update: (id: string, data: any) => fetchAPI(`/api/ecos/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
-        approve: (id: string) => fetchAPI(`/api/ecos/${id}/approve`, { method: "PATCH" }),
-        reject: (id: string) => fetchAPI(`/api/ecos/${id}/reject`, { method: "PATCH" }),
+        submit: (id: string) => fetchAPI(`/api/ecos/${id}/submit`, { method: "PATCH" }),
+        approve: (id: string, notes?: string) => fetchAPI(`/api/ecos/${id}/approve`, { method: "PATCH", body: JSON.stringify({ notes }) }),
+        reject: (id: string, notes?: string) => fetchAPI(`/api/ecos/${id}/reject`, { method: "PATCH", body: JSON.stringify({ notes }) }),
     },
     stages: {
         getAll: () => fetchAPI("/api/stages"),

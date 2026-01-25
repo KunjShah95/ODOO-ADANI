@@ -118,6 +118,45 @@ export class ECOService {
     return updated;
   }
 
+  async submitECO(ecoId: string, userId: string) {
+    const eco = await this.getECOById(ecoId);
+
+    // Get user role
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw Errors.UserNotFound;
+    }
+
+    // Only engineers can submit ECOs
+    if (user.role !== "ENGINEER") {
+      throw Errors.OnlyEngineersCanSubmitECOs;
+    }
+
+    // Only allow submission if ECO is in NEW stage
+    if (eco.currentStage !== ECOStage.NEW) {
+      throw Errors.CanOnlySubmitECOsInNewStage;
+    }
+
+    // Only allow submission by the creator
+    if (eco.createdBy !== userId) {
+      throw Errors.CannotUpdateOtherUsersECOs;
+    }
+
+    // Update ECO stage to APPROVAL_1 (Pending)
+    const updated = await prisma.eCO.update({
+      where: { id: ecoId },
+      data: { currentStage: ECOStage.APPROVAL_1 },
+      include: {
+        product: true,
+        bom: true,
+        user: true,
+        approvals: { include: { approver: true } },
+      },
+    });
+
+    return updated;
+  }
+
   async approveECO(ecoId: string, userId: string, notes?: string) {
     const eco = await this.getECOById(ecoId);
 
@@ -127,18 +166,28 @@ export class ECOService {
       throw Errors.UserNotFound;
     }
 
-    // Determine next stage
+    // Only approvers can approve ECOs
+    if (user.role !== "APPROVER") {
+      throw Errors.OnlyApproversCanApproveECOs;
+    }
+
+    // Only allow approval if ECO is in APPROVAL_1 stage
+    if (eco.currentStage !== ECOStage.APPROVAL_1) {
+      throw Errors.CanOnlyApproveECOsInApprovalStage;
+    }
+
+    // Determine next stage (APPROVAL_1 -> DONE)
     const nextStage = this.getNextStage(eco.currentStage);
     if (!nextStage) {
       throw Errors.ECOAlreadyInFinalStage;
     }
 
-    // Create approval record
+    // Create approval record with CURRENT stage (the stage being approved)
     await prisma.eCOApproval.create({
       data: {
         ecoId,
         approverId: userId,
-        stage: nextStage,
+        stage: eco.currentStage, // Use current stage, not next stage
         notes: notes,
         status: "APPROVED",
       },
@@ -158,7 +207,12 @@ export class ECOService {
 
     // If final stage, activate version (optional enhancement)
     if (nextStage === ECOStage.DONE) {
-      await this.activateVersion(updated);
+      try {
+        await this.activateVersion(updated);
+      } catch (error) {
+        console.error("Error activating version:", error);
+        // Continue even if activation fails - ECO is still approved
+      }
     }
 
     return updated;
@@ -166,6 +220,22 @@ export class ECOService {
 
   async rejectECO(ecoId: string, userId: string, notes?: string) {
     const eco = await this.getECOById(ecoId);
+
+    // Get user role
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw Errors.UserNotFound;
+    }
+
+    // Only approvers can reject ECOs
+    if (user.role !== "APPROVER") {
+      throw Errors.OnlyApproversCanApproveECOs;
+    }
+
+    // Only allow rejection if ECO is in APPROVAL_1 stage
+    if (eco.currentStage !== ECOStage.APPROVAL_1) {
+      throw Errors.CanOnlyApproveECOsInApprovalStage;
+    }
 
     // Create rejection approval record
     await prisma.eCOApproval.create({
@@ -265,8 +335,8 @@ export class ECOService {
   private getNextStage(currentStage: ECOStage): ECOStage | null {
     const stageSequence = {
       [ECOStage.NEW]: ECOStage.APPROVAL_1,
-      [ECOStage.APPROVAL_1]: ECOStage.APPROVAL_2,
-      [ECOStage.APPROVAL_2]: ECOStage.DONE,
+      [ECOStage.APPROVAL_1]: ECOStage.DONE,
+      [ECOStage.APPROVAL_2]: ECOStage.DONE, // Keep for backward compatibility
       [ECOStage.DONE]: null,
     };
 
@@ -341,8 +411,14 @@ export class ECOService {
         // Parse version "v1" -> 2, etc. Or just append ".1"
         const newVersion = parseInt(originalBoM.bomVersion?.toString() || "0") + 1;
 
+        // Generate a unique reference for the new BOM
+        // Use original reference with version suffix, or generate new one
+        const baseReference = originalBoM.reference || `BOM-${originalBoM.productId.slice(0, 8)}`;
+        const newReference = `${baseReference}-v${newVersion}`;
+
         const newBoM = await prisma.bOM.create({
           data: {
+            reference: newReference,
             productId: originalBoM.productId,
             bomVersion: newVersion,
             status: "ACTIVE",

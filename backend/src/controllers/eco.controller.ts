@@ -52,6 +52,12 @@ export class ECOController {
     res.json(eco);
   }
 
+  async submitECO(req: Request, res: Response) {
+    const id: string = typeof req.params.id === 'string' ? req.params.id : req.params.id[0];
+    const eco = await ecoService.submitECO(id, req.userId!);
+    res.json(eco);
+  }
+
   async approveECO(req: Request, res: Response) {
     const validation = ApproveECOSchema.safeParse(req.body);
 

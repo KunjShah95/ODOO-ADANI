@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Lock, User, Check, Chrome, Apple, Twitter, ChevronDown } from "lucide-react";
+import { Mail, Lock, User, Check, Chrome, Apple, Twitter, ChevronDown, Briefcase } from "lucide-react";
 import { useAppData } from "@/context/AppDataContext";
 import { api } from "@/lib/api";
+
 interface SimpleAuthProps {
     onLogin: (email: string, password: string) => void;
-    onSignup: (username: string, email: string, password: string) => void;
+    onSignup: (username: string, email: string, password: string, role: string) => void;
 }
 
 export const SimpleAuth = ({ onLogin, onSignup }: SimpleAuthProps) => {
@@ -16,6 +17,7 @@ export const SimpleAuth = ({ onLogin, onSignup }: SimpleAuthProps) => {
     const [password, setPassword] = useState("");
     const [username, setUsername] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [role, setRole] = useState("engineer");
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [isLoading, setIsLoading] = useState(false);
 
@@ -52,16 +54,24 @@ export const SimpleAuth = ({ onLogin, onSignup }: SimpleAuthProps) => {
             if (isLogin) {
                 response = await api.auth.login(email, password);
             } else {
-                response = await api.auth.signup(username, email, password);
+                response = await api.auth.signup(username, email, password, role);
             }
 
             localStorage.setItem("token", response.token);
+
+            // Store user info
+            if (response.user) {
+                localStorage.setItem("userId", response.user.id);
+                localStorage.setItem("userRole", response.user.role);
+                localStorage.setItem("userName", response.user.name || username || email.split('@')[0]);
+            }
+
             await refreshData();
 
             if (isLogin) {
                 onLogin(email, password); // Kept for compatibility with parent
             } else {
-                onSignup(username, email, password);
+                onSignup(username, email, password, role);
             }
         } catch (err: any) {
             setErrors({ ...errors, form: err.message || "Authentication failed" });
@@ -151,6 +161,33 @@ export const SimpleAuth = ({ onLogin, onSignup }: SimpleAuthProps) => {
                                     />
                                 </div>
                                 {errors.username && <p className="text-red-400 text-xs mt-1">{errors.username}</p>}
+                            </motion.div>
+                        )}
+
+                        {/* Role Selection (Signup only) */}
+                        {!isLogin && (
+                            <motion.div
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: 0.42 }}
+                            >
+                                <label className="block text-gray-400 text-xs font-semibold mb-2 uppercase tracking-wide">
+                                    Role
+                                </label>
+                                <div className="relative">
+                                    <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                    <select
+                                        value={role}
+                                        onChange={(e) => setRole(e.target.value)}
+                                        className="w-full bg-[#232A4A] text-white rounded-lg pl-11 pr-10 py-3 border-2 border-[#2D3561] focus:border-blue-500 focus:outline-none transition-all appearance-none cursor-pointer"
+                                    >
+                                        <option value="engineer">Engineer</option>
+                                        <option value="approver">Approver</option>
+                                        <option value="operations">Operations</option>
+                                        <option value="admin">Admin</option>
+                                    </select>
+                                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+                                </div>
                             </motion.div>
                         )}
 

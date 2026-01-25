@@ -11,6 +11,7 @@ router.post("/", asyncHandler((req: Request, res: Response) => ecoController.cre
 router.get("/", asyncHandler((req: Request, res: Response) => ecoController.listECOs(req, res)));
 router.get("/:id", asyncHandler((req: Request, res: Response) => ecoController.getECOById(req, res)));
 router.patch("/:id", asyncHandler((req: Request, res: Response) => ecoController.updateECO(req, res)));
+router.patch("/:id/submit", asyncHandler((req: Request, res: Response) => ecoController.submitECO(req, res)));
 router.patch("/:id/approve", asyncHandler((req: Request, res: Response) => ecoController.approveECO(req, res)));
 router.patch("/:id/reject", asyncHandler((req: Request, res: Response) => ecoController.rejectECO(req, res)));
 router.get("/:id/changes", asyncHandler((req: Request, res: Response) => ecoController.getChanges(req, res)));

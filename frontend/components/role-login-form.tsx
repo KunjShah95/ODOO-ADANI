@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff, ArrowLeft, Loader2, AlertCircle, Mail, Lock } from "lucide-react";
+import { api } from "@/lib/api";
 
 interface RoleLoginFormProps {
   role: string;
@@ -37,12 +38,7 @@ export const RoleLoginForm = ({ role, onBack, onSuccess }: RoleLoginFormProps) =
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
   // Dummy credentials for testing
-  const DUMMY_CREDENTIALS: { [key: string]: { email: string; password: string } } = {
-    engineer: { email: "engineer@ecoflow.com", password: "engineer123" },
-    approver: { email: "approver@ecoflow.com", password: "approver123" },
-    operations: { email: "operations@ecoflow.com", password: "operations123" },
-    admin: { email: "admin@ecoflow.com", password: "admin123" },
-  };
+
 
   const getRoleTitle = useCallback(() => {
     const titles: { [key: string]: string } = {
@@ -88,10 +84,17 @@ export const RoleLoginForm = ({ role, onBack, onSuccess }: RoleLoginFormProps) =
       setIsLoading(true);
 
       try {
-        // Simulate API call
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        const response = await api.auth.login(email, password);
 
-        // Simulate success
+        // Store token and user info
+        localStorage.setItem("token", response.token);
+        if (response.user) {
+          localStorage.setItem("userId", response.user.id);
+          localStorage.setItem("userRole", response.user.role);
+          localStorage.setItem("userName", response.user.username);
+        }
+
+        // Simulate success UI
         setSubmitSuccess(true);
         setTimeout(() => {
           setSubmitSuccess(false);
@@ -99,9 +102,10 @@ export const RoleLoginForm = ({ role, onBack, onSuccess }: RoleLoginFormProps) =
           setPassword("");
           onSuccess?.();
         }, 1000);
-      } catch (error) {
+      } catch (error: any) {
+        console.error("Login error:", error);
         setErrors({
-          general: "An error occurred. Please try again.",
+          general: error.message || "Invalid email or password. Please try again.",
         });
       } finally {
         setIsLoading(false);
@@ -178,24 +182,7 @@ export const RoleLoginForm = ({ role, onBack, onSuccess }: RoleLoginFormProps) =
           </motion.p>
 
           {/* Test Credentials Info */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="mb-10 p-5 bg-blue-500/10 border border-blue-500/30 rounded-xl"
-          >
-            <p className="text-xs font-semibold text-blue-300 mb-3">TEST CREDENTIALS:</p>
-            <div className="space-y-3">
-              <p className="text-xs text-gray-300 font-mono bg-[#0A0E27] p-3 rounded flex items-center justify-between">
-                <span>Email:</span>
-                <span className="text-blue-400">{DUMMY_CREDENTIALS[role]?.email}</span>
-              </p>
-              <p className="text-xs text-gray-300 font-mono bg-[#0A0E27] p-3 rounded flex items-center justify-between">
-                <span>Password:</span>
-                <span className="text-blue-400">{DUMMY_CREDENTIALS[role]?.password}</span>
-              </p>
-            </div>
-          </motion.div>
+
 
           {/* General Error Message */}
           <AnimatePresence>
@@ -375,20 +362,7 @@ export const RoleLoginForm = ({ role, onBack, onSuccess }: RoleLoginFormProps) =
       variants={formItemVariants}
     >
       {/* Dummy Credentials Info */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-        className="mb-8 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg"
-      >
-        <p className="text-xs sm:text-sm font-semibold text-blue-900 mb-2">Test Credentials:</p>
-        <p className="text-xs text-blue-800 font-mono bg-white p-2 rounded mb-1 flex items-center justify-between">
-          <span>{DUMMY_CREDENTIALS[role]?.email}</span>
-        </p>
-        <p className="text-xs text-blue-800 font-mono bg-white p-2 rounded flex items-center justify-between">
-          <span>{DUMMY_CREDENTIALS[role]?.password}</span>
-        </p>
-      </motion.div>
+
 
       {/* General Error Message */}
       <AnimatePresence>

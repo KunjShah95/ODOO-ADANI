@@ -25,7 +25,7 @@ export class AuthService {
     );
   }
 
-  async signup(username: string, email: string, password: string) {
+  async signup(username: string, email: string, password: string, role: string = "ENGINEER") {
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
       throw Errors.EmailAlreadyExists; // Ensure this error exists or use a generic one
@@ -37,7 +37,7 @@ export class AuthService {
             email,
             passwordHash,
             name: username,
-            role: "ENGINEER", // Default role
+            role: role as any, // Use role from signup
         }
     });
 

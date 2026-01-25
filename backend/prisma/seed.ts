@@ -90,14 +90,8 @@ async function main() {
       approverRole: 'APPROVER',
     },
     {
-      stageName: 'APPROVAL_2',
-      sequence: 3,
-      approvalRequired: true,
-      approverRole: 'APPROVER',
-    },
-    {
       stageName: 'DONE',
-      sequence: 4,
+      sequence: 3,
       approvalRequired: false,
       approverRole: null,
     },
@@ -127,18 +121,8 @@ async function main() {
       mandatoryApprovers: 1,
     },
     {
-      ecoType: 'PRODUCT' as const,
-      stage: 'APPROVAL_2' as const,
-      mandatoryApprovers: 1,
-    },
-    {
       ecoType: 'BOM' as const,
       stage: 'APPROVAL_1' as const,
-      mandatoryApprovers: 1,
-    },
-    {
-      ecoType: 'BOM' as const,
-      stage: 'APPROVAL_2' as const,
       mandatoryApprovers: 1,
     },
   ];
@@ -302,8 +286,8 @@ async function main() {
   console.log(`   - Users: 4 (Engineer, Approver, Admin, Operations)`);
   console.log(`   - Products: 3`);
   console.log(`   - BOMs: 2`);
-  console.log(`   - Stage Configs: 4`);
-  console.log(`   - Approval Rules: 4`);
+  console.log(`   - Stage Configs: 3`);
+  console.log(`   - Approval Rules: 2`);
   console.log(`   - Sample ECO: 1`);
   console.log('\n🔑 Default Credentials:');
   console.log('   Engineer: engineer@ecoflow.local / engineer123');

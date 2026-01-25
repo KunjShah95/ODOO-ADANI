@@ -68,6 +68,10 @@ export const Errors = {
   // Validation errors
   CanOnlyUpdateECOsInNewStage: new ValidationError("Can only update ECOs in NEW stage"),
   ECOAlreadyInFinalStage: new ValidationError("ECO is already in final stage"),
+  OnlyEngineersCanSubmitECOs: new UnauthorizedError("Only engineers can submit ECOs for approval"),
+  OnlyApproversCanApproveECOs: new UnauthorizedError("Only approvers can approve or reject ECOs"),
+  CanOnlySubmitECOsInNewStage: new ValidationError("Can only submit ECOs in NEW stage"),
+  CanOnlyApproveECOsInApprovalStage: new ValidationError("Can only approve/reject ECOs in APPROVAL_1 stage"),
   OneOrMoreStageIDsNotFound: new NotFoundError("One or more stage IDs not found"),
   DuplicateSequences: new ValidationError("Duplicate sequences provided"),
   MissingRefreshToken: new ValidationError("Missing refresh token"),

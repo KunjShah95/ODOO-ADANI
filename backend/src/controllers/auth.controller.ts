@@ -39,7 +39,8 @@ export class AuthController {
     const result = await authService.signup(
       validation.data.username,
       validation.data.email,
-      validation.data.password
+      validation.data.password,
+      validation.data.role
     );
 
     res.status(HTTP_STATUS.CREATED).json(result);
