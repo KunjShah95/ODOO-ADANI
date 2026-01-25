@@ -31,15 +31,8 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
     const getFilteredECOs = () => {
         let filtered = ecos;
 
-        if (role === "engineer") {
-            // Engineers see what they created (mock check for now as we don't have createdBy ID in context properly mapped yet maybe)
-            // For now, let engineers see all to verify functionality easily
-            // filtered = filtered.filter(eco => eco.createdBy === role);
-        } else if (role === "approver") {
-            filtered = filtered.filter(eco => eco.status === "Pending");
-        } else if (role === "operations") {
-            filtered = filtered; // View-only access to all
-        }
+        // All roles can see all ECOs - use the status filter dropdown to filter
+        // Engineers can submit Draft ECOs, Approvers can approve/reject Pending ECOs
 
         if (statusFilter !== "all") {
             filtered = filtered.filter(eco => {
@@ -234,8 +227,8 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
                                             {(canApprove || canSubmit) && (
                                                 <td className="py-4 px-6">
                                                     <div className="flex items-center gap-2">
-                                                        {/* Engineer Submit Button - Only for Draft ECOs created by current user */}
-                                                        {canSubmit && eco.status === "Draft" && eco.createdById === currentUserId && (
+                                                        {/* Engineer Submit Button - For all Draft ECOs */}
+                                                        {canSubmit && eco.status === "Draft" && (
                                                             <motion.button
                                                                 onClick={() => handleSubmit(eco.id)}
                                                                 className="px-3 py-1.5 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg text-sm font-semibold flex items-center gap-1 transition-all"
@@ -246,7 +239,7 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
                                                                 Submit
                                                             </motion.button>
                                                         )}
-                                                        {/* Approver Buttons - Only for Pending ECOs */}
+                                                        {/* Approver Buttons - For all Pending ECOs */}
                                                         {canApprove && eco.status === "Pending" && (
                                                             <>
                                                                 <motion.button
