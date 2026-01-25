@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Search, Plus, Filter, Eye, Check, X } from "lucide-react";
+import { Search, Plus, Filter, Eye, Check, X, Pencil } from "lucide-react";
 import { useState } from "react";
 import CreateECO from "@/components/create-eco";
 import ECOComparison from "@/components/eco-comparison";
@@ -25,6 +25,7 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
     const [showCreateModal, setShowCreateModal] = useState(false);
+    const [editingECO, setEditingECO] = useState<any>(null);
     const [showComparison, setShowComparison] = useState<{ show: boolean; type: "Product" | "BoM" } | null>(null);
 
     // Role-based filtering
@@ -109,6 +110,16 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
             alert(`ECO created successfully!`);
         } catch (err) {
             alert(`Failed to create ECO: ${err instanceof Error ? err.message : 'Unknown error'}`);
+        }
+    };
+
+    const handleUpdateECO = async (updatedEco: any) => {
+        try {
+            await updateECO(updatedEco);
+            setEditingECO(null);
+            alert(`ECO updated successfully!`);
+        } catch (err) {
+            alert(`Failed to update ECO: ${err instanceof Error ? err.message : 'Unknown error'}`);
         }
     };
 
@@ -227,6 +238,18 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
                                             {(canApprove || canSubmit) && (
                                                 <td className="py-4 px-6">
                                                     <div className="flex items-center gap-2">
+                                                        {/* Engineer Edit Button - For Draft ECOs created by current user */}
+                                                        {canSubmit && eco.status === "Draft" && eco.createdById === currentUserId && (
+                                                            <motion.button
+                                                                onClick={() => setEditingECO(eco)}
+                                                                className="px-3 py-1.5 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 rounded-lg text-sm font-semibold flex items-center gap-1 transition-all"
+                                                                whileHover={{ scale: 1.05 }}
+                                                                whileTap={{ scale: 0.95 }}
+                                                            >
+                                                                <Pencil className="w-4 h-4" />
+                                                                Edit
+                                                            </motion.button>
+                                                        )}
                                                         {/* Engineer Submit Button - Only for Draft ECOs created by current user */}
                                                         {canSubmit && eco.status === "Draft" && eco.createdById === currentUserId && (
                                                             <motion.button
@@ -290,6 +313,16 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
                     role={role}
                     onClose={() => setShowCreateModal(false)}
                     onSave={handleSaveECO}
+                />
+            )}
+
+            {/* Edit ECO Modal */}
+            {editingECO && (
+                <CreateECO
+                    role={role}
+                    initialData={editingECO}
+                    onClose={() => setEditingECO(null)}
+                    onSave={handleUpdateECO}
                 />
             )}
 

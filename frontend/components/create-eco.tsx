@@ -8,22 +8,23 @@ interface CreateECOProps {
     role: "engineer" | "approver" | "operations" | "admin";
     onClose: () => void;
     onSave: (eco: any) => void;
+    initialData?: any;
 }
 
 import { useAppData } from "@/context/AppDataContext";
 
-const CreateECO = ({ role, onClose, onSave }: CreateECOProps) => {
+const CreateECO = ({ role, onClose, onSave, initialData }: CreateECOProps) => {
     const { data } = useAppData();
     const products = data.products;
     const boms = data.boms;
 
-    const [ecoType, setEcoType] = useState<"Product" | "BoM">("Product");
+    const [ecoType, setEcoType] = useState<"Product" | "BoM">(initialData?.type === "BoM" ? "BoM" : "Product");
     const [formData, setFormData] = useState({
-        title: "",
-        product: "",
-        bom: "",
-        updateVersion: false,
-        effectiveDate: "",
+        title: initialData?.title || "",
+        product: initialData?.product || "",
+        bom: initialData?.bom || "",
+        updateVersion: initialData?.createNewVersion || false,
+        effectiveDate: initialData?.effectiveDate || "",
     });
 
     // Only Engineer and Admin can create ECOs
@@ -51,15 +52,16 @@ const CreateECO = ({ role, onClose, onSave }: CreateECOProps) => {
     }
 
     const handleSubmit = () => {
-        // Create ECO in Draft state
-        const newECO = {
+        // Create or Update ECO
+        const ecoData = {
+            ...initialData,
             ...formData,
-            ecoType,
-            status: "Draft",
-            createdBy: role,
-            createdAt: new Date().toISOString(),
+            type: ecoType,
+            status: initialData?.status || "Draft",
+            createdBy: initialData?.createdBy || role,
+            createdAt: initialData?.createdAt || new Date().toISOString(),
         };
-        onSave(newECO);
+        onSave(ecoData);
         onClose();
     };
 
@@ -77,7 +79,7 @@ const CreateECO = ({ role, onClose, onSave }: CreateECOProps) => {
                             <FileEdit className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-bold text-white">Create New ECO</h2>
+                            <h2 className="text-2xl font-bold text-white">{initialData ? "Edit ECO" : "Create New ECO"}</h2>
                             <p className="text-gray-400 text-sm">Engineering Change Order</p>
                         </div>
                     </div>
@@ -230,7 +232,7 @@ const CreateECO = ({ role, onClose, onSave }: CreateECOProps) => {
                         whileHover={{ scale: formData.title && formData.product ? 1.02 : 1 }}
                         whileTap={{ scale: formData.title && formData.product ? 0.98 : 1 }}
                     >
-                        Create ECO (Draft)
+                        {initialData ? "Save Changes" : "Create ECO (Draft)"}
                     </motion.button>
                 </div>
             </motion.div>
