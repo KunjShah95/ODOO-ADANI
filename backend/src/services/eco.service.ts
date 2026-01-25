@@ -345,8 +345,8 @@ export class ECOService {
 
   private async activateVersion(eco: any) {
     if (eco.ecoType === "PRODUCT" && eco.product) {
-      // Get current max version number
-      const currentVersions = eco.product.versions;
+      // Get current max version number - with null safety
+      const currentVersions = eco.product.versions || [];
       const maxVersion = currentVersions.length > 0
         ? Math.max(...currentVersions.map((v: any) => v.versionNumber))
         : 0;
@@ -424,13 +424,13 @@ export class ECOService {
             status: "ACTIVE",
             createdBy: eco.createdBy,
             components: {
-              create: originalBoM.components.map((c: any) => ({
+              create: (originalBoM.components || []).map((c: any) => ({
                 componentProductId: c.componentProductId,
                 quantity: c.quantity // Apply changes from changesData here if needed
               }))
             },
             operations: {
-              create: originalBoM.operations.map((o: any) => ({
+              create: (originalBoM.operations || []).map((o: any) => ({
                 operationName: o.operationName,
                 timeMinutes: o.timeMinutes
               }))

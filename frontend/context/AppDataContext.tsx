@@ -140,7 +140,7 @@ export const AppDataProvider = ({ children }: { children: ReactNode }) => {
                         product: e.product?.name || e.productId || "",
                         bom: e.bom?.reference || e.bomId || "",
                         createdBy: e.user?.name || e.user?.email || e.createdBy || "",
-                        createdById: e.userId || e.user?.id, // Map createdById
+                        createdById: e.createdBy || e.user?.id, // createdBy is the user ID in backend
                         date: e.createdAt ? new Date(e.createdAt).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                         changes: 0, // Can be calculated from changesData if needed
                         effectiveDate: e.changesData?.effectiveDate || "",
