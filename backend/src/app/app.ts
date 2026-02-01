@@ -2,6 +2,8 @@
 
 import express from "express";
 import cors from "cors";
+import rateLimit from "express-rate-limit";
+import helmet from "helmet";
 import { HTTP_CONFIG } from "../config/http.config.js";
 import { errorHandler } from "../middleware/error-handler.middleware.js";
 import approvalRuleRoutes from "../routes/approval-rule.routes.js";
@@ -16,6 +18,27 @@ import stageRoutes from "../routes/stage.routes.js";
 
 export const app = express();
 
+// Security headers
+app.use(helmet());
+
+// Rate limiting for authentication endpoints
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // Limit each IP to 10 login/signup requests per windowMs
+  message: { error: "Too many attempts, please try again later" },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// General rate limiting
+const generalLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 100, // Limit each IP to 100 requests per minute
+  message: { error: "Too many requests, please try again later" },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // origin "*" + credentials: true is invalid per CORS spec and can cause "Failed to fetch"
 app.use(
     cors({
@@ -26,6 +49,11 @@ app.use(
     })
 );
 app.use(express.json({ limit: HTTP_CONFIG.jsonLimit }));
+
+// Apply rate limiting
+app.use("/api/auth/login", authLimiter);
+app.use("/api/auth/signup", authLimiter);
+app.use(generalLimiter);
 
 // Health and diagnostic routes
 app.use("/health", healthRouter);

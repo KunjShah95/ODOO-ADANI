@@ -16,7 +16,7 @@ interface ECOListProps {
 import { useAppData } from "@/context/AppDataContext";
 
 export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
-    const { data, addECO, submitECO, approveECO, rejectECO, refreshData } = useAppData();
+    const { data, addECO, updateECO, submitECO, approveECO, rejectECO, refreshData } = useAppData();
     const ecos = data.ecos;
 
     // Get current user ID from localStorage
@@ -201,8 +201,29 @@ export const ECOList = ({ role, onCreateECO }: ECOListProps) => {
                             <tbody>
                                 {filteredEcos.length === 0 ? (
                                     <tr>
-                                        <td colSpan={(canApprove || canSubmit) ? 7 : 6} className="py-12 text-center text-gray-400">
-                                            No ECOs found
+                                        <td colSpan={(canApprove || canSubmit) ? 7 : 6} className="py-12 px-6 text-center">
+                                            <div className="flex flex-col items-center justify-center text-gray-400">
+                                                <Filter className="w-12 h-12 mb-4 opacity-50" />
+                                                <p className="text-lg font-medium mb-2">No ECOs found</p>
+                                                <p className="text-sm mb-4">
+                                                    {statusFilter !== "all" 
+                                                        ? "Try adjusting your status filter" 
+                                                        : canCreateECO 
+                                                            ? "Get started by creating your first Engineering Change Order"
+                                                            : "No ECOs have been created yet"}
+                                                </p>
+                                                {canCreateECO && statusFilter === "all" && (
+                                                    <motion.button
+                                                        onClick={() => setShowCreateModal(true)}
+                                                        className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg flex items-center gap-2"
+                                                        whileHover={{ scale: 1.05 }}
+                                                        whileTap={{ scale: 0.95 }}
+                                                    >
+                                                        <Plus className="w-4 h-4" />
+                                                        Create ECO
+                                                    </motion.button>
+                                                )}
+                                            </div>
                                         </td>
                                     </tr>
                                 ) : (

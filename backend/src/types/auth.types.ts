@@ -1,8 +1,10 @@
 import { z } from "zod";
 
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
 export const LoginSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(6),
+  password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 export const RefreshTokenSchema = z.object({
@@ -11,7 +13,10 @@ export const RefreshTokenSchema = z.object({
 
 export const SignupSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(6),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .regex(passwordRegex, "Password must contain uppercase, lowercase, number, and special character"),
   username: z.string().min(2),
   role: z.enum(["ENGINEER", "APPROVER", "ADMIN", "OPERATIONS"]).optional().default("ENGINEER"),
 });

@@ -9,18 +9,23 @@ export class AuthService {
   private revokedRefreshTokens = new Set<string>();
 
   private generateAccessToken(user: { id: string; email: string; role: string }) {
+    if (!env.jwtSecret) {
+      throw new Error("JWT_SECRET environment variable is not configured");
+    }
     return jwt.sign(
       { userId: user.id, email: user.email, role: user.role },
-      env.jwtSecret || "secret",
+      env.jwtSecret,
       { expiresIn: "24h" }
     );
   }
 
   private generateRefreshToken(user: { id: string; email: string; role: string }) {
-    // Longer lived token used to obtain new access tokens
+    if (!env.jwtSecret) {
+      throw new Error("JWT_SECRET environment variable is not configured");
+    }
     return jwt.sign(
       { userId: user.id, email: user.email, role: user.role },
-      env.jwtSecret || "secret",
+      env.jwtSecret,
       { expiresIn: "7d" }
     );
   }
@@ -64,11 +69,14 @@ export class AuthService {
 
     const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
     if (!isPasswordValid) {
-      throw Errors.InvalidCredentials;    
+      throw Errors.InvalidCredentials;
+    }
+    if (!env.jwtSecret) {
+      throw new Error("JWT_SECRET environment variable is not configured");
     }
      const token = jwt.sign(
       { userId: user.id, email: user.email, role: user.role },
-      env.jwtSecret || "secret",
+      env.jwtSecret,
       { expiresIn: "24h" }
     );
 
@@ -92,9 +100,13 @@ export class AuthService {
       throw Errors.RefreshTokenRevoked;
     }
 
+    if (!env.jwtSecret) {
+      throw new Error("JWT_SECRET environment variable is not configured");
+    }
+
     let payload: any;
     try {
-      payload = jwt.verify(refreshToken, env.jwtSecret || "secret");
+      payload = jwt.verify(refreshToken, env.jwtSecret);
     } catch (err) {
       throw Errors.InvalidRefreshToken;
     }
@@ -147,9 +159,12 @@ export class AuthService {
     }
 
     // Generate new token
+    if (!env.jwtSecret) {
+      throw new Error("JWT_SECRET environment variable is not configured");
+    }
     const token = jwt.sign(
       { userId: user.id, email: user.email, role: user.role },
-      env.jwtSecret || "secret",
+      env.jwtSecret,
       { expiresIn: "24h" }
     );
 

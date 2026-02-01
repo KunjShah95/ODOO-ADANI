@@ -118,6 +118,7 @@ model ProductVersion {
   productId       String
   product         Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
   versionNumber   Int
+  description     String?       // Version notes/changelog
   salePrice       Float
   costPrice       Float
   status          VersionStatus @default(ACTIVE)
@@ -264,16 +265,19 @@ model ApprovalRule {
 model AuditLog {
   id          String            @id @default(cuid())
   entityType  AuditEntityType
-  entityId    String
+  entityId    String            // Generic entity reference (works for any entity type)
   action      AuditAction
   changedBy   String
   user        User              @relation("changedBy", fields: [changedBy], references: [id])
   oldValue    Json?
   newValue    Json?
-  eco         ECO?              @relation("eco", fields: [entityId], references: [id], onDelete: SetNull)
+  ecoId       String?           // Optional: direct ECO reference for ECO-related logs
+  eco         ECO?              @relation("eco", fields: [ecoId], references: [id], onDelete: SetNull)
+  metadata    Json?             // Additional context (IP, user-agent, etc.)
   createdAt   DateTime          @default(now())
 
   @@index([entityType, entityId, createdAt])
   @@index([changedBy, createdAt])
+  @@index([ecoId])
   @@map("audit_logs")
 }

@@ -47,7 +47,10 @@ export class AuthController {
   }
 
   async getMe(req: Request, res: Response) {
-    const user = await authService.getMe(req.userId!);
+    if (!req.userId) {
+      return res.status(HTTP_STATUS.UNAUTHORIZED).json({ error: "Unauthorized" });
+    }
+    const user = await authService.getMe(req.userId);
     res.json(user);
   }
 
@@ -66,13 +69,16 @@ export class AuthController {
           .status(HTTP_STATUS.BAD_REQUEST)
           .json({ errors: formatZodError(bodyValidation.error) });
       }
-      throw Errors.NoToken;
+      return res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "No token provided" });
     }
 
     try {
+      if (!env.jwtSecret) {
+        throw new Error("JWT_SECRET environment variable is not configured");
+      }
       // Allow expired tokens to be refreshed (ignoreExpiration: true)
       // but still verify the signature is valid
-      const decoded = jwt.verify(token, env.jwtSecret || "secret", {
+      const decoded = jwt.verify(token, env.jwtSecret, {
         ignoreExpiration: true,
       }) as any;
 

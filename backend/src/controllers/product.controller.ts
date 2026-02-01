@@ -35,7 +35,11 @@ export class ProductController {
     if (!validation.success) {
       if (file) {
         // Cleanup uploaded file if validation fails
-        fs.unlinkSync(file.path);
+        try {
+          fs.unlinkSync(file.path);
+        } catch (cleanupError) {
+          console.error("Failed to cleanup uploaded file:", cleanupError);
+        }
       }
       return res
         .status(HTTP_STATUS.BAD_REQUEST)

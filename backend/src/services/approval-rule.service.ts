@@ -1,6 +1,6 @@
 import { prisma } from "../db/prisma.js";
 import { Errors } from "../errors/common-errors.js";
-import { ApprovalRuleUpsert } from "../types/approval-rule.types.js";
+import type { ApprovalRuleUpsert } from "../types/approval-rule.types.js";
 
 export class ApprovalRuleService {
   async listRules() {

@@ -2,14 +2,14 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-0.2.0-blue.svg)
+![Version](https://img.shields.io/badge/version-0.3.0-blue.svg)
 ![License](https://img.shields.io/badge/license-Private-red.svg)
 ![Node](https://img.shields.io/badge/node-20.x-green.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)
 
 **A comprehensive Engineering Change Order (ECO) Management System for manufacturing operations**
 
-[Features](#features) • [Architecture](#architecture) • [Tech Stack](#tech-stack) • [Getting Started](#getting-started) • [Challenges](#challenges-faced)
+[Features](#features) • [Architecture](#architecture) • [Tech Stack](#tech-stack) • [Getting Started](#getting-started) • [Security](#security-improvements) • [Recent Updates](#recent-updates)
 
 </div>
 
@@ -23,11 +23,12 @@
 - [System Architecture](#system-architecture)
 - [Tech Stack](#tech-stack)
 - [Key Features](#key-features)
+- [Security Improvements](#security-improvements)
 - [Database Schema](#database-schema)
 - [Getting Started](#getting-started)
 - [API Documentation](#api-documentation)
 - [Challenges Faced](#challenges-faced)
-- [Lessons Learned](#lessons-learned)
+- [Recent Updates](#recent-updates)
 - [Future Enhancements](#future-enhancements)
 - [Contributing](#contributing)
 
@@ -40,6 +41,7 @@
 ### Business Context
 
 In manufacturing environments, especially at scale (like Adani Group operations), managing engineering changes is critical. Any modification to products or BOMs requires:
+
 - **Structured approval workflows** to prevent unauthorized changes
 - **Version control** for products and BOMs
 - **Audit trails** for compliance and traceability
@@ -50,7 +52,7 @@ In manufacturing environments, especially at scale (like Adani Group operations)
 
 ## 🔍 Problem Statement
 
-### Challenges in Traditional ECO Management:
+### Challenges in Traditional ECO Management
 
 1. **Manual Paper-Based Processes**
    - Slow approval cycles
@@ -103,6 +105,9 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 │  - Product & BOM Management                                  │
 │  - ECO Workflow Interface                                    │
 │  - Reporting Dashboards                                      │
+│  - Toast Notifications                                       │
+│  - Offline Support                                           │
+│  - Data Caching                                              │
 └──────────────────────┬──────────────────────────────────────┘
                        │ REST API (JSON)
 ┌──────────────────────▼──────────────────────────────────────┐
@@ -118,6 +123,8 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 │  │  - Authorization (Role-based)                        │   │
 │  │  - Error Handling                                    │   │
 │  │  - Request Validation (Zod)                          │   │
+│  │  - Rate Limiting                                     │   │
+│  │  - Security Headers (Helmet)                         │   │
 │  └──────────────────────────────────────────────────────┘   │
 └──────────────────────┬──────────────────────────────────────┘
                        │ Prisma ORM
@@ -148,6 +155,8 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 | **JWT** | 9.0.2 | Authentication |
 | **Bcrypt** | 6.0.0 | Password hashing |
 | **Zod** | 4.3.6 | Runtime validation |
+| **Helmet** | 8.0.0 | Security headers |
+| **Express Rate Limit** | 7.4.0 | Rate limiting |
 | **Jest** | 29.7.0 | Testing framework |
 | **CORS** | 2.8.6 | Cross-origin resource sharing |
 
@@ -163,26 +172,21 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 | **Lucide React** | 0.378.0 | Icon library |
 | **clsx** | 2.1.1 | Conditional classnames |
 
-### Development Tools
-
-- **tsx**: TypeScript execution for development
-- **Supertest**: API testing
-- **ts-jest**: TypeScript testing
-- **PostCSS**: CSS processing
-- **Autoprefixer**: CSS compatibility
-
 ---
 
 ## ✨ Key Features
 
 ### 1. **User Management & Authentication**
-- Secure JWT-based authentication
+
+- Secure JWT-based authentication with refresh tokens
 - Role-based access control (ENGINEER, APPROVER, ADMIN, OPERATIONS)
 - Password hashing with bcrypt
 - Token refresh mechanism
 - Session management
+- Password strength validation
 
 ### 2. **Product Management**
+
 - Create and manage products
 - Version control for product changes
 - Track current and historical versions
@@ -190,23 +194,28 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 - Sale price and cost price tracking
 
 ### 3. **Bill of Materials (BOM) Management**
+
 - Create and manage BOMs
 - Multi-level BOM support
 - Component relationships
 - Operation sequences
 - BOM versioning
 - Cost calculations
+- Transaction-safe updates
 
 ### 4. **Engineering Change Order (ECO) Workflow**
+
 - Initiate ECOs for product or BOM changes
 - Multi-stage approval process
 - Configurable approval rules
-- Stage-based workflow (NEW → APPROVAL_1 → APPROVAL_2 → DONE)
+- Stage-based workflow (NEW → APPROVAL_1 → DONE)
 - Approve/Reject capabilities
 - Change tracking and comparison
 - Approval history
+- Self-approval prevention
 
 ### 5. **Audit & Compliance**
+
 - Comprehensive audit trail
 - Track all CREATE, UPDATE, APPROVE, REJECT actions
 - User attribution for all changes
@@ -215,6 +224,7 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 - Entity-specific history
 
 ### 6. **Reporting & Analytics**
+
 - ECO history reports
 - Product version tracking
 - BOM change reports
@@ -223,6 +233,7 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 - ECO stage distribution
 
 ### 7. **Health Monitoring**
+
 - Server health checks
 - Database connectivity monitoring
 - Liveness probes
@@ -231,11 +242,56 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 
 ---
 
+## 🔒 Security Improvements
+
+### Recent Security Enhancements
+
+All critical and high-priority security issues have been addressed:
+
+| Issue | Severity | Status | Fix |
+|-------|----------|--------|-----|
+| Hardcoded JWT Secret | Critical | ✅ Fixed | Removed fallback, require JWT_SECRET |
+| Password Strength | High | ✅ Fixed | Regex validation (8+ chars, uppercase, lowercase, number, special) |
+| Rate Limiting | High | ✅ Fixed | 10 attempts/15 min on auth endpoints |
+| Security Headers | High | ✅ Fixed | Helmet middleware added |
+| Role Authorization | High | ✅ Fixed | authorizeRole middleware on critical endpoints |
+| Self-Approval | High | ✅ Fixed | Prevent ECO creators from approving |
+| Input Validation | Medium | ✅ Fixed | Enhanced Zod schemas with max lengths |
+| Request Timeout | Medium | ✅ Fixed | 30-second timeout with AbortController |
+| SSR Safety | Medium | ✅ Fixed | Protected localStorage access |
+
+### Security Best Practices Implemented
+
+```typescript
+// 1. JWT Secret Validation
+if (!env.jwtSecret) {
+    throw new Error("JWT_SECRET environment variable is not configured");
+}
+
+// 2. Password Strength Validation
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
+// 3. Rate Limiting
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 10, // 10 attempts
+});
+
+// 4. Role Authorization
+router.patch("/:id/approve", authorizeRole("APPROVER", "ADMIN"), ...);
+
+// 5. Security Headers
+app.use(helmet());
+```
+
+---
+
 ## 🗄️ Database Schema
 
 ### Core Entities
 
 #### Users
+
 ```prisma
 - id: CUID
 - email: Unique
@@ -246,6 +302,7 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 ```
 
 #### Products
+
 ```prisma
 - id: CUID
 - name: Unique
@@ -255,6 +312,7 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 ```
 
 #### BOMs (Bill of Materials)
+
 ```prisma
 - id: CUID
 - productId: Foreign Key
@@ -264,14 +322,16 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 ```
 
 #### ECOs (Engineering Change Orders)
+
 ```prisma
 - id: CUID
 - type: PRODUCT | BOM
-- stage: NEW | APPROVAL_1 | APPROVAL_2 | DONE
+- stage: NEW | APPROVAL_1 | DONE
 - Relationships: Product, Approvals, Changes
 ```
 
 #### Audit Logs
+
 ```prisma
 - id: CUID
 - entityType: PRODUCT | BOM | ECO | USER
@@ -297,22 +357,24 @@ We adopted a **microservice-oriented architecture** with clear separation betwee
 ### Installation
 
 1. **Clone the repository**
+
 ```bash
 git clone https://github.com/KunjShah95/ODOO-ADANI.git
 cd ODOO-ADANI
 ```
 
 2. **Setup Backend**
+
 ```bash
 cd backend
 npm install
 
-# Create .env file
+# Create .env file (IMPORTANT: Use strong JWT_SECRET)
 cat > .env << EOF
 DATABASE_URL="postgresql://user:password@localhost:5432/odoo_adani"
-JWT_SECRET="your-super-secret-jwt-key"
+JWT_SECRET="your-super-secret-jwt-key-minimum-32-characters"
 JWT_EXPIRES_IN="7d"
-PORT=5000
+PORT=3001
 NODE_ENV="development"
 EOF
 
@@ -328,13 +390,14 @@ npm run dev
 ```
 
 3. **Setup Frontend**
+
 ```bash
 cd frontend
 npm install
 
 # Create .env.local file
 cat > .env.local << EOF
-NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_API_URL=http://localhost:3001
 EOF
 
 # Start development server
@@ -342,27 +405,31 @@ npm run dev
 ```
 
 4. **Access the Application**
+
 ```
 Frontend: http://localhost:3000
-Backend API: http://localhost:5000
-Health Check: http://localhost:5000/health
-API Docs: http://localhost:5000/api
+Backend API: http://localhost:3001
+Health Check: http://localhost:3001/health
 ```
 
 ### Testing
 
 **Backend Tests**
+
 ```bash
 cd backend
 npm run test                 # Run all tests with coverage
 npm run test:watch          # Watch mode
 npm run test:unit           # Unit tests only
 npm run test:integration    # Integration tests only
+npm run typecheck           # TypeScript validation
 ```
 
-**Type Checking**
+**Build Verification**
+
 ```bash
-npm run typecheck           # TypeScript validation
+cd frontend
+npm run build               # Production build
 ```
 
 ---
@@ -410,8 +477,9 @@ POST   /api/ecos                     # Create ECO
 GET    /api/ecos                     # List all ECOs
 GET    /api/ecos/:id                 # Get ECO by ID
 PATCH  /api/ecos/:id                 # Update ECO
-PATCH  /api/ecos/:id/approve         # Approve ECO
-PATCH  /api/ecos/:id/reject          # Reject ECO
+PATCH  /api/ecos/:id/submit          # Submit ECO for approval
+PATCH  /api/ecos/:id/approve         # Approve ECO (APPROVER/ADMIN only)
+PATCH  /api/ecos/:id/reject          # Reject ECO (APPROVER/ADMIN only)
 GET    /api/ecos/:id/changes         # Get ECO changes
 GET    /api/ecos/:id/approval-history # Get approval history
 GET    /api/ecos/product/:productId  # Get ECOs by product
@@ -452,147 +520,103 @@ GET    /health/status                # Detailed status
 
 ### 1. **Multi-Stage Approval Workflow Complexity**
 
-**Challenge**: Designing a flexible approval system that could handle:
-- Multiple approval stages
-- Dynamic role-based approvals
-- Approval history tracking
-- State transitions
+**Challenge**: Designing a flexible approval system
 
-**Solution**: 
-- Implemented state machine pattern for ECO stages
-- Created separate `ECOApproval` table for approval history
-- Used enum types for stage validation
-- Added middleware for role-based approval authorization
-
-```typescript
-enum ECOStage {
-  NEW
-  APPROVAL_1
-  APPROVAL_2
-  DONE
-}
-```
+**Solution**: State machine pattern with enum stages
 
 ### 2. **Data Versioning & Historical Tracking**
 
-**Challenge**: Maintaining historical versions while keeping current data accessible
+**Challenge**: Maintaining historical versions
 
-**Solution**:
-- Implemented separate version tables (ProductVersion)
-- Used `currentVersion` pointer on main entities
-- Created archive status for soft deletes
-- Ensured audit trail captures all changes
+**Solution**: Separate version tables, archive status, audit trail
 
 ### 3. **Complex Relational Data with Prisma**
 
-**Challenge**: 
-- Self-referencing BOM components
-- Cascading deletes and updates
-- Complex joins for reporting
+**Challenge**: Self-referencing components, cascading deletes
 
-**Solution**:
-- Careful schema design with proper foreign keys
-- Used Prisma's relation features effectively
-- Implemented `onDelete: Cascade` where appropriate
-- Created indexed fields for query optimization
-
-```prisma
-@@index([productId, status])
-@@unique([productId, versionNumber])
-```
+**Solution**: Proper schema design, indexed fields, cascade rules
 
 ### 4. **Authentication & Authorization**
 
-**Challenge**: Implementing secure, scalable auth with role-based access
+**Challenge**: Secure, scalable auth with role-based access
 
-**Solution**:
-- JWT tokens with refresh mechanism
-- Bcrypt for password hashing
-- Role-based middleware
-- Token expiration and renewal strategy
+**Solution**: JWT tokens, bcrypt, role middleware, token refresh
 
 ### 5. **Type Safety Across Stack**
 
-**Challenge**: Ensuring type consistency between frontend, backend, and database
+**Challenge**: Type consistency between frontend, backend, database
 
-**Solution**:
-- TypeScript on both frontend and backend
-- Prisma generated types
-- Zod for runtime validation
-- Shared type definitions where possible
+**Solution**: TypeScript, Prisma types, Zod validation
 
-### 6. **Real-Time Database Connectivity**
+### 6. **Security Vulnerabilities**
 
-**Challenge**: Managing database connections and handling connection failures
+**Challenge**: Hardcoded secrets, missing validations
 
-**Solution**:
-- Implemented health check endpoints
-- Database connection pooling with Prisma
-- Graceful error handling
-- Connection retry logic
-
-### 7. **Testing Complex Workflows**
-
-**Challenge**: Testing multi-step approval processes and state transitions
-
-**Solution**:
-- Jest for unit and integration tests
-- Supertest for API endpoint testing
-- Test database with seeded data
-- Mocked authentication for testing
-
-### 8. **Performance Optimization**
-
-**Challenge**: Efficient queries for reports and nested data
-
-**Solution**:
-- Database indexing on frequently queried fields
-- Pagination for list endpoints
-- Selective field loading with Prisma `select`
-- Query optimization with `include` vs `select`
+**Solution**: Environment validation, password strength, rate limiting
 
 ---
 
-## 📚 Lessons Learned
+## 📦 Recent Updates
 
-### Technical Insights
+### Version 0.3.0 - Security & Quality Improvements
 
-1. **Prisma is Powerful but Opinionated**
-   - Great for type safety and migrations
-   - Requires understanding of relation modes
-   - Query optimization needs attention
+#### Backend Improvements
 
-2. **State Machines for Workflows**
-   - Explicit state enums prevent invalid transitions
-   - Easier to reason about business logic
-   - Simplifies validation
+- ✅ **JWT Security**: Removed hardcoded fallback secrets, require JWT_SECRET
+- ✅ **Password Validation**: Added comprehensive password strength regex
+- ✅ **Rate Limiting**: Added express-rate-limit for auth endpoints (10 attempts/15 min)
+- ✅ **Security Headers**: Added helmet middleware for security headers
+- ✅ **Role Authorization**: Added authorizeRole middleware for approval endpoints
+- ✅ **Self-Approval Prevention**: Prevent ECO creators from approving/rejecting
+- ✅ **Transaction Safety**: Wrapped BOM updates in Prisma transactions
+- ✅ **TypeScript Errors**: Fixed all TypeScript compilation errors
+- ✅ **Input Validation**: Enhanced Zod schemas with max lengths and constraints
 
-3. **Audit Trails Are Critical**
-   - Design from the beginning, not as afterthought
-   - JSON fields useful for flexible change tracking
-   - Consider storage costs for high-volume systems
+#### Frontend Improvements
 
-4. **API Design Matters**
-   - RESTful conventions improve DX
-   - Consistent error responses
-   - Versioning strategy important
+- ✅ **Toast Notifications**: Added comprehensive toast notification system
+- ✅ **Offline Support**: Added offline/online detection context
+- ✅ **Data Caching**: Implemented data caching for offline support
+- ✅ **SSR Safety**: Protected localStorage access for server-side rendering
+- ✅ **Request Timeout**: Added 30-second timeout with AbortController
+- ✅ **Error Handling**: Enhanced error states and loading states
+- ✅ **Data Utilities**: Added data transformation and utility functions
+- ✅ **Empty States**: Added comprehensive empty state components
+- ✅ **Confirmation Dialogs**: Added delete/archive confirmation dialogs
 
-### Process Insights
+#### Files Modified
 
-1. **Schema Design is Critical**
-   - Spend time upfront on database design
-   - Consider future extensibility
-   - Document relationships clearly
+**Backend (25+ files)**
+- `src/middleware/auth.middleware.ts`
+- `src/config/envconfig.ts`
+- `src/services/auth.service.ts`
+- `src/services/product.service.ts`
+- `src/services/bom.service.ts`
+- `src/services/eco.service.ts`
+- `src/controllers/auth.controller.ts`
+- `src/controllers/product.controller.ts`
+- `src/routes/eco.routes.ts`
+- `src/app/app.ts`
+- `src/types/*.ts` (all type files)
+- `src/db/prisma.ts`
 
-2. **Type Safety Saves Time**
-   - Catch errors at compile time
-   - Better IDE support
-   - Reduces runtime bugs
+**Frontend (10+ files)**
+- `context/AppDataContext.tsx` (major enhancement)
+- `context/ToastContext.tsx` (new)
+- `context/OfflineContext.tsx` (new)
+- `context/data-utils.ts` (new)
+- `context/index.ts` (new)
+- `app/layout.tsx`
+- `components/products-page.tsx`
+- `components/eco-list.tsx`
+- `components/settings-page.tsx`
 
-3. **Testing Investment Pays Off**
-   - Confidence in refactoring
-   - Documents expected behavior
-   - Catches regressions early
+#### Build Status
+
+```
+Backend TypeScript: ✅ PASSED (0 errors)
+Frontend Build: ✅ PASSED
+```
 
 ---
 
@@ -630,15 +654,12 @@ enum ECOStage {
   - Offline capability
   - Push notifications
 
-- [ ] **Advanced Analytics**
-  - Machine learning for approval predictions
-  - Cost impact analysis
-  - Trend analysis
+- [ ] **Redis Token Storage**
+  - Persistent token revocation
+  - Distributed session management
 
-- [ ] **Collaboration Features**
-  - Comments on ECOs
-  - @mentions
-  - Activity feeds
+- [ ] **CSRF Protection**
+  - Cross-site request forgery prevention
 
 ---
 
@@ -661,6 +682,7 @@ We welcome contributions! Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for de
 - Update documentation
 - Follow existing code style
 - Use meaningful commit messages
+- Run `npm run typecheck` before committing
 
 ---
 
@@ -679,6 +701,7 @@ This project is private and proprietary.
 ## 📞 Support
 
 For issues and questions:
+
 - Create an issue on GitHub
 - Contact: [Your email/contact]
 
@@ -699,4 +722,3 @@ For issues and questions:
 [⬆ Back to Top](#odoo-adani-engineering-change-order-management-system)
 
 </div>
-```

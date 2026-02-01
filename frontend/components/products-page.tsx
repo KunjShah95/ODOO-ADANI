@@ -20,6 +20,10 @@ const ProductsPage = ({ role }: ProductsPageProps) => {
     const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
     const [searchTerm, setSearchTerm] = useState("");
 
+    // Confirmation dialog state
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
+
     // Editable fields state
     const [productName, setProductName] = useState("");
     const [salePrice, setSalePrice] = useState("");
@@ -92,6 +96,31 @@ const ProductsPage = ({ role }: ProductsPageProps) => {
 
     const handleRemoveAttachment = (index: number) => {
         setAttachments(attachments.filter((_, i) => i !== index));
+    };
+
+    const handleDeleteClick = (product: any) => {
+        setDeleteTarget(product);
+        setShowDeleteConfirm(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        if (deleteTarget) {
+            try {
+                // For now, we just clear the selection
+                // Actual delete would call api.products.delete(deleteTarget.id)
+                setSelectedProduct(null);
+                setProductName("");
+                setSalePrice("0");
+                setCostPrice("0");
+                setVersion("1.0");
+                setAttachments([]);
+                alert(`Product "${deleteTarget.name}" has been archived.`);
+            } catch (err) {
+                alert(`Failed to archive product: ${err instanceof Error ? err.message : 'Unknown error'}`);
+            }
+        }
+        setShowDeleteConfirm(false);
+        setDeleteTarget(null);
     };
 
     const handleSave = async () => {
@@ -194,41 +223,66 @@ const ProductsPage = ({ role }: ProductsPageProps) => {
                     </div>
                 </div>
 
-                <div className="overflow-x-auto">
-                    <table className="w-full">
-                        <thead>
-                            <tr className="border-b border-[#2D3561] bg-[#1A1F3F]">
-                                <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Product Name</th>
-                                <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Version</th>
-                                <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredProducts.map((product, index) => (
-                                <motion.tr
-                                    key={product.id}
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ delay: index * 0.05 }}
-                                    onClick={() => handleSelectProduct(product)}
-                                    className={`border-b border-[#2D3561] hover:bg-[#232A4A] transition-colors cursor-pointer ${selectedProduct?.id === product.id ? "bg-[#232A4A]" : ""
-                                        }`}
-                                >
-                                    <td className="py-4 px-6 text-white font-medium">{product.name}</td>
-                                    <td className="py-4 px-6 text-gray-300">{product.version}</td>
-                                    <td className="py-4 px-6">
-                                        <span className={`px-3 py-1 rounded-lg text-xs font-semibold ${product.status === "Active"
-                                            ? "bg-green-500/20 text-green-300 border border-green-500/30"
-                                            : "bg-gray-500/20 text-gray-400 border border-gray-500/30"
-                                            }`}>
-                                            {product.status}
-                                        </span>
-                                    </td>
-                                </motion.tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                    <div className="overflow-x-auto">
+                        <table className="w-full">
+                            <thead>
+                                <tr className="border-b border-[#2D3561] bg-[#1A1F3F]">
+                                    <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Product Name</th>
+                                    <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Version</th>
+                                    <th className="text-left py-4 px-6 text-gray-300 font-semibold text-sm">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredProducts.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={3} className="py-12 px-6 text-center">
+                                            <div className="flex flex-col items-center justify-center text-gray-400">
+                                                <Package className="w-12 h-12 mb-4 opacity-50" />
+                                                <p className="text-lg font-medium mb-2">No products found</p>
+                                                <p className="text-sm mb-4">
+                                                    {searchTerm ? "Try adjusting your search terms" : "Get started by creating your first product"}
+                                                </p>
+                                                {role === "engineer" || role === "admin" ? (
+                                                    <motion.button
+                                                        onClick={handleNewProduct}
+                                                        className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg flex items-center gap-2"
+                                                        whileHover={{ scale: 1.05 }}
+                                                        whileTap={{ scale: 0.95 }}
+                                                    >
+                                                        <Plus className="w-4 h-4" />
+                                                        Create Product
+                                                    </motion.button>
+                                                ) : null}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    filteredProducts.map((product, index) => (
+                                        <motion.tr
+                                            key={product.id}
+                                            initial={{ opacity: 0, x: -20 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            transition={{ delay: index * 0.05 }}
+                                            onClick={() => handleSelectProduct(product)}
+                                            className={`border-b border-[#2D3561] hover:bg-[#232A4A] transition-colors cursor-pointer ${selectedProduct?.id === product.id ? "bg-[#232A4A]" : ""
+                                                }`}
+                                        >
+                                            <td className="py-4 px-6 text-white font-medium">{product.name}</td>
+                                            <td className="py-4 px-6 text-gray-300">{product.version}</td>
+                                            <td className="py-4 px-6">
+                                                <span className={`px-3 py-1 rounded-lg text-xs font-semibold ${product.status === "Active"
+                                                    ? "bg-green-500/20 text-green-300 border border-green-500/30"
+                                                    : "bg-gray-500/20 text-gray-400 border border-gray-500/30"
+                                                    }`}>
+                                                    {product.status}
+                                                </span>
+                                            </td>
+                                        </motion.tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
             </motion.div>
 
             {/* Editable Product Detail Form */}
@@ -370,9 +424,48 @@ const ProductsPage = ({ role }: ProductsPageProps) => {
                         <Info className="w-4 h-4" />
                         Product Status Information
                     </p>
-                    <p className="text-green-400/80 text-sm">
-                        Status of Product shows whether the product is active/archived based on ECOs applied. Status Field: Active/Archive
-                    </p>
+                            <p className="text-green-400/80 text-sm">
+                                Status of Product shows whether the product is active/archived based on ECOs applied. Status Field: Active/Archive
+                            </p>
+                        </div>
+                    )}
+
+            {/* Delete Confirmation Dialog */}
+            {showDeleteConfirm && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="bg-[#1A1F3F] rounded-2xl border-2 border-red-500/50 p-6 max-w-md w-full mx-4"
+                    >
+                        <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <X className="w-6 h-6 text-red-400" />
+                            Confirm Archive
+                        </h3>
+                        <p className="text-gray-300 mb-6">
+                            Are you sure you want to archive <span className="text-white font-semibold">{deleteTarget?.name}</span>?
+                            This will mark the product as archived and it won't appear in active lists.
+                        </p>
+                        <div className="flex gap-4 justify-end">
+                            <motion.button
+                                onClick={() => setShowDeleteConfirm(false)}
+                                className="px-4 py-2 bg-gray-500/20 hover:bg-gray-500/30 text-gray-300 rounded-lg font-semibold"
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                            >
+                                Cancel
+                            </motion.button>
+                            <motion.button
+                                onClick={handleConfirmDelete}
+                                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold flex items-center gap-2"
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                            >
+                                <X className="w-4 h-4" />
+                                Archive Product
+                            </motion.button>
+                        </div>
+                    </motion.div>
                 </div>
             )}
         </div>

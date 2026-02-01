@@ -154,30 +154,36 @@ export class BOMService {
       });
     }
 
-    if (data.components) {
-      await prisma.bOMComponent.deleteMany({ where: { bomId } });
-      for (const comp of data.components) {
-        await prisma.bOMComponent.create({
-          data: {
-            bomId,
-            componentProductId: comp.componentProductId,
-            quantity: comp.quantity,
-          },
-        });
-      }
+    const components = data.components ?? [];
+    if (components.length > 0) {
+      await prisma.$transaction(async (tx) => {
+        await tx.bOMComponent.deleteMany({ where: { bomId } });
+        for (const comp of components) {
+          await tx.bOMComponent.create({
+            data: {
+              bomId,
+              componentProductId: comp.componentProductId,
+              quantity: comp.quantity,
+            },
+          });
+        }
+      });
     }
 
-    if (data.operations) {
-      await prisma.bOMOperation.deleteMany({ where: { bomId } });
-      for (const op of data.operations) {
-        await prisma.bOMOperation.create({
-          data: {
-            bomId,
-            operationName: op.operationName,
-            timeMinutes: op.timeMinutes,
-          },
-        });
-      }
+    const operations = data.operations ?? [];
+    if (operations.length > 0) {
+      await prisma.$transaction(async (tx) => {
+        await tx.bOMOperation.deleteMany({ where: { bomId } });
+        for (const op of operations) {
+          await tx.bOMOperation.create({
+            data: {
+              bomId,
+              operationName: op.operationName,
+              timeMinutes: op.timeMinutes,
+            },
+          });
+        }
+      });
     }
 
     const updatedBoM = await this.getBOMById(bomId);

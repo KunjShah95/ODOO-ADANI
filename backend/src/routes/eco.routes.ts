@@ -1,7 +1,7 @@
 import { Router, Request, Response } from "express";
 import { asyncHandler } from "../middleware/async-error.middleware.js";
 import { ecoController } from "../controllers/eco.controller.js";
-import { authenticateToken } from "../middleware/auth.middleware.js";
+import { authenticateToken, authorizeRole } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
@@ -12,8 +12,8 @@ router.get("/", asyncHandler((req: Request, res: Response) => ecoController.list
 router.get("/:id", asyncHandler((req: Request, res: Response) => ecoController.getECOById(req, res)));
 router.patch("/:id", asyncHandler((req: Request, res: Response) => ecoController.updateECO(req, res)));
 router.patch("/:id/submit", asyncHandler((req: Request, res: Response) => ecoController.submitECO(req, res)));
-router.patch("/:id/approve", asyncHandler((req: Request, res: Response) => ecoController.approveECO(req, res)));
-router.patch("/:id/reject", asyncHandler((req: Request, res: Response) => ecoController.rejectECO(req, res)));
+router.patch("/:id/approve", authorizeRole("APPROVER", "ADMIN"), asyncHandler((req: Request, res: Response) => ecoController.approveECO(req, res)));
+router.patch("/:id/reject", authorizeRole("APPROVER", "ADMIN"), asyncHandler((req: Request, res: Response) => ecoController.rejectECO(req, res)));
 router.get("/:id/changes", asyncHandler((req: Request, res: Response) => ecoController.getChanges(req, res)));
 router.get("/:id/approval-history", asyncHandler((req: Request, res: Response) => ecoController.getApprovalHistory(req, res)));
 router.get("/product/:productId", asyncHandler((req: Request, res: Response) => ecoController.getECOsByProduct(req, res)));

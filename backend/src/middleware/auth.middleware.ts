@@ -24,7 +24,10 @@ export function authenticateToken(
   }
 
   try {
-    const decoded = jwt.verify(token, env.jwtSecret || "secret") as any;
+    if (!env.jwtSecret) {
+      throw new Error("JWT_SECRET environment variable is not configured");
+    }
+    const decoded = jwt.verify(token, env.jwtSecret) as any;
     req.userId = decoded.userId;
     req.userRole = decoded.role;
     next();

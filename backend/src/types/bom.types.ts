@@ -21,8 +21,8 @@ export const CreateBOMSchema = z.object({
 export const UpdateBOMSchema = z.object({
   reference: z.string().min(1).optional(),
   rawComponents: z.array(z.string()).optional(),
-  components: z.array(CreateBOMComponentSchema).optional(),
-  operations: z.array(CreateBOMOperationSchema).optional(),
+  components: z.array(CreateBOMComponentSchema).optional().nullable(),
+  operations: z.array(CreateBOMOperationSchema).optional().nullable(),
 });
 
 export type CreateBOM = z.infer<typeof CreateBOMSchema>;

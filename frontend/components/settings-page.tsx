@@ -3,18 +3,18 @@
 import { motion } from "framer-motion";
 import { Settings, Shield, Plus, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useAppData } from "@/context/AppDataContext";
 
 interface SettingsPageProps {
     role: "engineer" | "approver" | "operations" | "admin";
 }
-
-import { useAppData } from "@/context/AppDataContext";
 
 const SettingsPage = ({ role }: SettingsPageProps) => {
     const { data, addStage, removeStage } = useAppData();
     const stages = data.stages;
 
     const [newStageName, setNewStageName] = useState("");
+    const [newStageDescription, setNewStageDescription] = useState("");
     const [selectedUser, setSelectedUser] = useState("");
     const [approvalCategory, setApprovalCategory] = useState("");
 
@@ -38,16 +38,19 @@ const SettingsPage = ({ role }: SettingsPageProps) => {
 
     const handleAddStage = () => {
         if (newStageName.trim()) {
-            addStage(newStageName);
+            const nextSequence = stages.length > 0 ? Math.max(...stages.map(s => s.sequence)) + 1 : 0;
+            addStage({
+                name: newStageName.trim(),
+                sequence: nextSequence,
+                description: newStageDescription.trim() || undefined
+            });
             setNewStageName("");
-            alert(`New stage "${newStageName}" added!`);
+            setNewStageDescription("");
         }
     };
 
-    const handleRemoveStage = (index: number) => {
-        const stageName = stages[index];
-        removeStage(stageName);
-        alert(`Stage "${stageName}" removed!`);
+    const handleRemoveStage = (stageId: string) => {
+        removeStage(stageId);
     };
 
     const handleSaveApproval = () => {
@@ -84,36 +87,53 @@ const SettingsPage = ({ role }: SettingsPageProps) => {
                 <div className="p-6">
                     {/* Stages List */}
                     <div className="space-y-2 mb-4">
-                        {stages.map((stage, index) => (
-                            <div key={index} className="flex items-center justify-between bg-[#232A4A] rounded-lg p-3 border border-[#2D3561]">
-                                <span className="text-white font-medium">{stage}</span>
-                                <motion.button
-                                    onClick={() => handleRemoveStage(index)}
-                                    className="p-1 text-red-400 hover:text-red-300"
-                                    whileHover={{ scale: 1.1 }}
-                                    whileTap={{ scale: 0.9 }}
-                                >
-                                    <Trash2 className="w-4 h-4" />
-                                </motion.button>
-                            </div>
-                        ))}
+                        {stages.length === 0 ? (
+                            <p className="text-gray-400 text-center py-4">No stages configured</p>
+                        ) : (
+                            stages.map((stage) => (
+                                <div key={stage.id} className="flex items-center justify-between bg-[#232A4A] rounded-lg p-3 border border-[#2D3561]">
+                                    <div>
+                                        <span className="text-white font-medium">{stage.name}</span>
+                                        {stage.description && (
+                                            <p className="text-gray-400 text-sm">{stage.description}</p>
+                                        )}
+                                    </div>
+                                    <motion.button
+                                        onClick={() => handleRemoveStage(stage.id)}
+                                        className="p-1 text-red-400 hover:text-red-300"
+                                        whileHover={{ scale: 1.1 }}
+                                        whileTap={{ scale: 0.9 }}
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                    </motion.button>
+                                </div>
+                            ))
+                        )}
                     </div>
 
                     {/* Add New Stage */}
-                    <div className="flex gap-2">
+                    <div className="space-y-3">
                         <input
                             type="text"
                             value={newStageName}
                             onChange={(e) => setNewStageName(e.target.value)}
                             onKeyPress={(e) => e.key === 'Enter' && handleAddStage()}
                             placeholder="Enter new stage name..."
-                            className="flex-1 bg-[#232A4A] rounded-lg p-3 border border-[#2D3561] text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
+                            className="w-full bg-[#232A4A] rounded-lg p-3 border border-[#2D3561] text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
+                        />
+                        <input
+                            type="text"
+                            value={newStageDescription}
+                            onChange={(e) => setNewStageDescription(e.target.value)}
+                            placeholder="Stage description (optional)..."
+                            className="w-full bg-[#232A4A] rounded-lg p-3 border border-[#2D3561] text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
                         />
                         <motion.button
                             onClick={handleAddStage}
-                            className="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg flex items-center gap-2"
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
+                            disabled={!newStageName.trim()}
+                            className="w-full px-6 py-3 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-600 text-white font-semibold rounded-lg flex items-center justify-center gap-2"
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
                         >
                             <Plus className="w-4 h-4" />
                             Add Stage

@@ -1,69 +1,68 @@
 import { prisma } from "../db/prisma.js";
+import { Prisma } from "@prisma/client";
 import { Errors } from "../errors/common-errors.js";
 import type { CreateProduct, UpdateProduct } from "../types/product.types.js";
 
 export class ProductService {
   async createProduct(data: CreateProduct, userId: string) {
-    // Check if product with same name already exists
-    const existingProduct = await prisma.product.findUnique({
-      where: { name: data.name },
-    });
-
-    if (existingProduct) {
-      throw Errors.ProductExists;
-    }
-
-    // Create product with initial version
-    const product = await prisma.product.create({
-      data: {
-        name: data.name,
-        createdBy: userId,
-        status: "ACTIVE",
-        versions: {
-          create: [
-            {
-              versionNumber: 1,
-              salePrice: data.salePrice,
-              costPrice: data.costPrice,
-              status: "ACTIVE",
-            },
-          ],
-        },
-      },
-      include: {
-        versions: true,
-      },
-    });
-
-    // Audit Log - store only essential product data, not full relations
     try {
-      await prisma.auditLog.create({
+      // Create product with initial version
+      const product = await prisma.product.create({
         data: {
-          entityType: "PRODUCT",
-          entityId: product.id,
-          action: "CREATE",
-          changedBy: userId,
-          newValue: {
-            id: product.id,
-            name: product.name,
-            status: product.status,
-            createdAt: product.createdAt,
-            versions: product.versions.map(v => ({
-              id: v.id,
-              versionNumber: v.versionNumber,
-              salePrice: v.salePrice,
-              costPrice: v.costPrice,
-              status: v.status
-            }))
+          name: data.name,
+          createdBy: userId,
+          status: "ACTIVE",
+          versions: {
+            create: [
+              {
+                versionNumber: 1,
+                salePrice: data.salePrice,
+                costPrice: data.costPrice,
+                status: "ACTIVE",
+              },
+            ],
           },
         },
+        include: {
+          versions: true,
+        },
       });
-    } catch (auditError) {
-      // Log audit error but don't fail the product creation
-      console.error("Failed to create audit log:", auditError);
-    }
 
-    return product;
+      // Audit Log - store only essential product data, not full relations
+      try {
+        await prisma.auditLog.create({
+          data: {
+            entityType: "PRODUCT",
+            entityId: product.id,
+            action: "CREATE",
+            changedBy: userId,
+            newValue: {
+              id: product.id,
+              name: product.name,
+              status: product.status,
+              createdAt: product.createdAt,
+              versions: product.versions.map(v => ({
+                id: v.id,
+                versionNumber: v.versionNumber,
+                salePrice: v.salePrice,
+                costPrice: v.costPrice,
+                status: v.status
+              }))
+            },
+          },
+        });
+      } catch (auditError) {
+        // Log audit error but don't fail the product creation
+        console.error("Failed to create audit log:", auditError);
+      }
+
+      return product;
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+        throw Errors.ProductExists;
+      }
+      throw err;
+    }
   }
 
   // ... listProducts, getProductById, getActiveProducts unchanged ...
@@ -76,7 +75,7 @@ export class ProductService {
       where: { id: productId },
       data: {
         ...(data.name && { name: data.name }),
-        ...(data.status && { status: data.status }),
+        ...(data.status && data.status !== "DRAFT" && { status: data.status }),
       },
       include: { versions: true },
     });

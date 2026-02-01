@@ -167,8 +167,13 @@ export class ECOService {
     }
 
     // Only approvers can approve ECOs
-    if (user.role !== "APPROVER") {
+    if (user.role !== "APPROVER" && user.role !== "ADMIN") {
       throw Errors.OnlyApproversCanApproveECOs;
+    }
+
+    // Prevent self-approval
+    if (eco.createdBy === userId) {
+      throw new Error("ECO creators cannot approve their own ECOs");
     }
 
     // Only allow approval if ECO is in APPROVAL_1 stage
@@ -228,8 +233,13 @@ export class ECOService {
     }
 
     // Only approvers can reject ECOs
-    if (user.role !== "APPROVER") {
+    if (user.role !== "APPROVER" && user.role !== "ADMIN") {
       throw Errors.OnlyApproversCanApproveECOs;
+    }
+
+    // Prevent self-rejection
+    if (eco.createdBy === userId) {
+      throw new Error("ECO creators cannot reject their own ECOs");
     }
 
     // Only allow rejection if ECO is in APPROVAL_1 stage

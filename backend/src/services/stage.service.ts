@@ -8,7 +8,14 @@ export class StageService {
   }
 
   async createConfig(data: StageConfigCreate) {
-    return prisma.stageConfig.create({ data });
+    return prisma.stageConfig.create({
+      data: {
+        stageName: data.stageName,
+        sequence: data.sequence,
+        approvalRequired: data.approvalRequired ?? true,
+        approverRole: data.approverRole as any,
+      },
+    });
   }
 
   async updateConfig(id: string, data: StageConfigUpdate) {
@@ -17,7 +24,15 @@ export class StageService {
       throw Errors.StageConfigNotFound;
     }
 
-    return prisma.stageConfig.update({ where: { id }, data });
+    return prisma.stageConfig.update({
+      where: { id },
+      data: {
+        stageName: data.stageName,
+        sequence: data.sequence,
+        approvalRequired: data.approvalRequired,
+        approverRole: data.approverRole as any,
+      },
+    });
   }
 
   async deleteConfig(id: string) {

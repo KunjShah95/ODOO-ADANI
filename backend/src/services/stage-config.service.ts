@@ -53,7 +53,12 @@ export class StageConfigService {
     }
 
     return await prisma.stageConfig.create({
-      data,
+      data: {
+        stageName: data.stageName,
+        sequence: data.sequence,
+        approvalRequired: data.approvalRequired ?? true,
+        approverRole: data.approverRole as any,
+      },
     });
   }
 
@@ -91,7 +96,12 @@ export class StageConfigService {
 
     return await prisma.stageConfig.update({
       where: { id },
-      data,
+      data: {
+        stageName: data.stageName,
+        sequence: data.sequence,
+        approvalRequired: data.approvalRequired,
+        approverRole: data.approverRole as any,
+      },
     });
   }
 
